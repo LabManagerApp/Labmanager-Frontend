@@ -1,0 +1,88 @@
+# LabManager · Front-end
+
+Sistema de agendamento dos laboratórios de informática da **Universidade Católica de Santos**. Projeto de Práticas Curriculares de Extensão (PCE) do curso de Sistemas de Informação.
+
+Esta versão é uma **apresentação do front-end**. Todos os dados são simulados: não há banco de dados, autenticação real nem integração externa. As telas são navegáveis e interativas, e o código está organizado para trocar os dados simulados por uma API real depois.
+
+## Stack
+
+| Camada          | Tecnologia                                                   |
+| --------------- | ------------------------------------------------------------ |
+| Framework       | Next.js 16 (App Router) com TypeScript                       |
+| Runtime         | Node.js 22 LTS                                               |
+| Interface       | Tailwind CSS 4, shadcn/ui (base Radix) e ícones lucide-react |
+| Fonte           | Outfit, carregada com `next/font`                            |
+| API simulada    | Next.js API Routes (REST, somente leitura)                   |
+| Modelo de dados | Prisma, só o `schema.prisma` para PostgreSQL, sem conexão    |
+| Testes          | Jest, para as regras de negócio                              |
+| Qualidade       | ESLint, Prettier, commitlint e husky                         |
+| Pacotes         | npm                                                          |
+
+## Como rodar
+
+Pré-requisitos: Node.js 22 e npm. A versão está fixada em `.nvmrc` (nvm) e `.tool-versions` (asdf).
+
+```bash
+git clone git@github.com:LabManagerApp/Labmanager-Frontend.git
+cd Labmanager-Frontend
+npm install
+npm run dev
+```
+
+Abra http://localhost:3000.
+
+O `npm install` também ativa os hooks do husky, que validam a mensagem de cada commit.
+
+## Scripts
+
+| Comando                | O que faz                                                       |
+| ---------------------- | --------------------------------------------------------------- |
+| `npm run dev`          | Servidor de desenvolvimento                                     |
+| `npm run build`        | Build de produção                                               |
+| `npm start`            | Sobe o build de produção                                        |
+| `npm run lint`         | ESLint                                                          |
+| `npm run typecheck`    | Gera os tipos das rotas e roda o TypeScript sem emitir arquivos |
+| `npm test`             | Testes com Jest                                                 |
+| `npm run format`       | Formata o código com Prettier                                   |
+| `npm run format:check` | Confere a formatação sem alterar arquivos                       |
+
+## Estrutura de pastas
+
+```
+app/              rotas e páginas (App Router)
+app/api/          API Routes com dados simulados
+components/       componentes React (ui/ do shadcn e componentes do sistema)
+lib/mocks/        dados de exemplo
+lib/domain/       regras de negócio puras, testadas com Jest
+lib/services/     funções que as telas usam para ler e alterar dados
+prisma/           schema.prisma (documentação, sem conexão)
+```
+
+As telas acessam dados só por `lib/services`. Trocar os dados simulados por uma API real mexe apenas nessa camada.
+
+## Como contribuir
+
+- **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
+- **Commits.** Padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português. Exemplo: `feat(prancheta): adiciona busca de labs livres por horário`. O commitlint recusa mensagens fora do padrão.
+- **Antes de abrir um pull request**, rode `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`.
+
+## Referência visual
+
+O protótipo navegável exportado do Claude Design (tokens, guias do design system e as 11 telas) é material de consulta e fica fora do repositório. Quem for mexer nas telas deve pedir a pasta `docs/referencia/` à equipe e colocá-la localmente. O git a ignora.
+
+## Andamento
+
+- [x] Fase 0 · Setup do projeto
+- [ ] Fase 1 · Design system
+- [ ] Fase 2 · Domínio e dados simulados
+- [ ] Fase 3 · Layout, navegação e login
+- [ ] Fase 4 · Aluno
+- [ ] Fase 5 · Laboratórios
+- [ ] Fase 6 · Prancheta
+- [ ] Fase 7 · Nova reserva
+- [ ] Fase 8 · Minhas reservas
+- [ ] Fase 9 · Painel do administrador
+- [ ] Fase 10 · Solicitações
+- [ ] Fase 11 · Relatórios
+- [ ] Fase 12 · API Routes e schema Prisma
+- [ ] Fase 13 · Acabamento

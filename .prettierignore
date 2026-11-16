@@ -1,0 +1,12 @@
+# Protótipo exportado: referência, não é código do projeto.
+docs/referencia/
+
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+package-lock.json
+
+# Gerado e mantido pelo next dev.
+AGENTS.md
