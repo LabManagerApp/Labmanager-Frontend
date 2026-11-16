@@ -1,0 +1,60 @@
+import {
+  addDays,
+  buildMonthGrid,
+  formatMonthYear,
+  formatShortDate,
+  isWeekend,
+  parseDateKey,
+  toDateKey,
+  weekdayIndex,
+} from "@/lib/date";
+
+describe("datas em pt-BR", () => {
+  it("converte entre DateKey e Date sem mudar o dia", () => {
+    expect(toDateKey(parseDateKey("2026-11-12"))).toBe("2026-11-12");
+  });
+
+  it("recusa formato inválido", () => {
+    expect(() => parseDateKey("12/11/2026")).toThrow("Data inválida");
+  });
+
+  it("soma dias atravessando o mês", () => {
+    expect(addDays("2026-11-30", 1)).toBe("2026-12-01");
+    expect(addDays("2026-11-01", -1)).toBe("2026-10-31");
+  });
+
+  it("conta a semana a partir da segunda", () => {
+    expect(weekdayIndex("2026-11-09")).toBe(0); // segunda
+    expect(weekdayIndex("2026-11-12")).toBe(3); // quinta
+    expect(weekdayIndex("2026-11-15")).toBe(6); // domingo
+    expect(isWeekend("2026-11-14")).toBe(true);
+    expect(isWeekend("2026-11-13")).toBe(false);
+  });
+
+  it("formata como no protótipo", () => {
+    expect(formatShortDate("2026-11-12")).toBe("Qui, 12 nov");
+    expect(formatShortDate("2026-12-02")).toBe("Qua, 02 dez");
+    expect(formatMonthYear(2026, 11)).toBe("Novembro de 2026");
+  });
+});
+
+describe("buildMonthGrid", () => {
+  const grid = buildMonthGrid(2026, 11);
+
+  it("tem 6 semanas completas", () => {
+    expect(grid).toHaveLength(42);
+  });
+
+  it("começa na segunda da semana do dia 1", () => {
+    // 1º de novembro de 2026 é um domingo.
+    expect(grid[0]).toBe("2026-10-26");
+    expect(grid[6]).toBe("2026-11-01");
+    expect(grid[41]).toBe("2026-12-06");
+  });
+
+  it("toda linha começa numa segunda", () => {
+    for (let row = 0; row < 6; row++) {
+      expect(weekdayIndex(grid[row * 7])).toBe(0);
+    }
+  });
+});

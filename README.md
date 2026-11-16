@@ -60,6 +60,15 @@ prisma/           schema.prisma (documentação, sem conexão)
 
 As telas acessam dados só por `lib/services`. Trocar os dados simulados por uma API real mexe apenas nessa camada.
 
+## Design system
+
+A página `/design-system` reúne os tokens e os componentes base, para conferir e apresentar.
+
+- **Tokens.** Cores, tipografia, raios e sombras estão em `app/globals.css`, com os nomes do protótipo (`bg-brand`, `text-ink-muted`, `text-kpi`, `rounded-lg`, `shadow-card`…). As variáveis do shadcn/ui apontam para esses tokens.
+- **Componentes do shadcn/ui** em `components/ui/`, restilizados com os tokens: Button, Badge, Card, Alert, Tabs e Calendar. O calendário mensal usa o Calendar (react-day-picker), que traz a navegação pelo teclado.
+- **Componentes do sistema** em `components/`: StatusBadge, Kpi e StatTile, LabCard, SegmentedControl, MonthCalendar, WeekGrid, Legend e Logo.
+- **Datas** são trafegadas como `AAAA-MM-DD` e formatadas em pt-BR por `lib/date.ts`, sem depender do fuso do navegador.
+
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
@@ -73,7 +82,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 ## Andamento
 
 - [x] Fase 0 · Setup do projeto
-- [ ] Fase 1 · Design system
+- [x] Fase 1 · Design system
 - [ ] Fase 2 · Domínio e dados simulados
 - [ ] Fase 3 · Layout, navegação e login
 - [ ] Fase 4 · Aluno
