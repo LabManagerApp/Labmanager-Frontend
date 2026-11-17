@@ -3,9 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
-import { cn } from "cn";
 
 import { Campo, InputComIcone } from "@/components/campo";
+import { ChipToggle } from "@/components/chip-toggle";
 import { LabCard } from "@/components/lab-card";
 import { SegmentedControl } from "@/components/segmented-control";
 import { StatusBadge, Chip } from "@/components/status-badge";
@@ -30,6 +30,7 @@ import {
 import { formatShortDate } from "@/lib/date";
 import { contarLivres } from "@/lib/domain/disponibilidade";
 import { formatarHora } from "@/lib/domain/horarios";
+import { linkDeNovaReserva } from "@/lib/domain/reserva";
 import {
   CAPACIDADES_MINIMAS,
   filtrarLaboratorios,
@@ -44,10 +45,10 @@ import {
   useStatusDosLaboratorios,
 } from "@/lib/services";
 
-function AcaoDeSolicitar({ pequeno = true }: { pequeno?: boolean }) {
+function AcaoDeSolicitar({ labId }: { labId: string }) {
   return (
-    <Button asChild size={pequeno ? "sm" : "default"}>
-      <Link href="/reservas/nova">Solicitar</Link>
+    <Button asChild size="sm">
+      <Link href={linkDeNovaReserva({ labId })}>Solicitar</Link>
     </Button>
   );
 }
@@ -215,19 +216,12 @@ export function TelaLaboratorios({
               const ativo = filtro.softwares.includes(nome);
               return (
                 <li key={nome}>
-                  <button
-                    type="button"
-                    aria-pressed={ativo}
+                  <ChipToggle
+                    ativo={ativo}
                     onClick={() => alternarSoftware(nome)}
-                    className={cn(
-                      "inline-flex h-8 items-center rounded-sm px-3 text-xs whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-brand-soft",
-                      ativo
-                        ? "bg-ink text-on-ink"
-                        : "bg-surface-muted text-ink-muted hover:text-ink",
-                    )}
                   >
                     {nome}
-                  </button>
+                  </ChipToggle>
                 </li>
               );
             })}
@@ -275,7 +269,7 @@ export function TelaLaboratorios({
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/laboratorios/${lab.id}`}>Ver agenda</Link>
                     </Button>
-                    {podeSolicitar ? <AcaoDeSolicitar /> : null}
+                    {podeSolicitar ? <AcaoDeSolicitar labId={lab.id} /> : null}
                   </>
                 }
               />
@@ -331,7 +325,7 @@ export function TelaLaboratorios({
                   </TabelaCelula>
                   <TabelaCelula className="md:text-right">
                     {podeSolicitar ? (
-                      <AcaoDeSolicitar />
+                      <AcaoDeSolicitar labId={lab.id} />
                     ) : (
                       <Button asChild variant="outline" size="sm">
                         <Link href={`/laboratorios/${lab.id}`}>Ver agenda</Link>
