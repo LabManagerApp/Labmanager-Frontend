@@ -94,6 +94,14 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 - **Indicadores fixos.** No painel, "Ocupação na semana" (68%) e "Conflitos evitados" (3) vêm de `lib/mocks/indicadores.ts`, como números fixos do protótipo: não dá para calculá-los com tão poucos dados de exemplo.
 - **Serviços.** As telas usam só os hooks de `lib/services` (`useLaboratorios`, `useStatusDosLaboratorios`, `useAcoes`…). Para trocar por uma API real, muda só essa camada.
 
+## Relatórios
+
+`/admin/relatorios` mostra indicadores, gráficos (recharts, pelo componente `chart` do shadcn/ui) e tabelas de três períodos: semestre 2026/2, outubro e novembro.
+
+- **Exportação CSV de verdade.** O botão CSV gera um arquivo no próprio navegador, a partir dos dados do período escolhido, com todas as seções (indicadores, ocupação por laboratório, demanda por disciplina, solicitações por professor e ocupação por turno). Usa ponto e vírgula como separador e UTF-8 com BOM, para o Excel em português abrir com os acentos certos.
+- **PDF.** O botão PDF só mostra um aviso: a exportação em PDF não existe nesta versão de demonstração.
+- **Números fixos.** Os números dos relatórios vêm de `lib/mocks/relatorios.ts`, copiados do protótipo, porque são resumos do semestre que não dá para calcular com os poucos dados de exemplo da agenda.
+
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
@@ -117,6 +125,6 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 8 · Minhas reservas
 - [x] Fase 9 · Painel do administrador
 - [x] Fase 10 · Solicitações
-- [ ] Fase 11 · Relatórios
+- [x] Fase 11 · Relatórios
 - [ ] Fase 12 · API Routes e schema Prisma
 - [ ] Fase 13 · Acabamento
