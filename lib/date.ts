@@ -169,3 +169,21 @@ export function weeksBetween(from: DateKey, to: DateKey): number {
   const b = parseDateKey(startOfWeek(to)).getTime();
   return Math.round((b - a) / (7 * 24 * 3_600_000));
 }
+
+/**
+ * Lista de datas para uma frase: "18 e 25 nov", "16, 23 e 30 nov" ou, quando
+ * passa de mês, "30 nov, 7 e 14 dez".
+ */
+export function formatDateList(dates: DateKey[]): string {
+  if (dates.length === 0) return "";
+  const parsed = dates.map(parseDateKey);
+  const sameMonth = parsed.every((d) => d.getMonth() === parsed[0].getMonth());
+  const parts = parsed.map(
+    (d) => `${d.getDate()}${sameMonth ? "" : ` ${MONTHS_SHORT[d.getMonth()]}`}`,
+  );
+  const joined =
+    parts.length === 1
+      ? parts[0]
+      : `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}`;
+  return sameMonth ? `${joined} ${MONTHS_SHORT[parsed[0].getMonth()]}` : joined;
+}

@@ -29,6 +29,7 @@ import {
 } from "@/lib/date";
 import { rotuloDoHorario } from "@/lib/domain/horarios";
 import { resumoAgora } from "@/lib/domain/laboratorios";
+import { linkDeNovaReserva } from "@/lib/domain/reserva";
 import {
   useAgora,
   useAulasNoMes,
@@ -303,7 +304,7 @@ function Conteudo({
 
           {podeSolicitar ? (
             <Button asChild variant="brand" size="lg" className="w-full">
-              <Link href="/reservas/nova">
+              <Link href={linkDeNovaReserva({ labId })}>
                 <Plus aria-hidden="true" />
                 Solicitar reserva
               </Link>
@@ -396,7 +397,13 @@ function Conteudo({
                     </StatusBadge>
                     {detalhe.livre && podeSolicitar ? (
                       <Button asChild size="sm">
-                        <Link href="/reservas/nova">
+                        <Link
+                          href={linkDeNovaReserva({
+                            labId,
+                            data: selecao!.date,
+                            horario: selecao!.slot,
+                          })}
+                        >
                           Solicitar este horário
                         </Link>
                       </Button>

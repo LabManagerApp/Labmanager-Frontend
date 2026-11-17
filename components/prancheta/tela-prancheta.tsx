@@ -32,6 +32,7 @@ import {
   type OrdemDaPrancheta,
 } from "@/lib/domain/prancheta";
 import { HORARIOS, rotuloDoHorario } from "@/lib/domain/horarios";
+import { linkDeNovaReserva } from "@/lib/domain/reserva";
 import { useAgora, useDadosAgenda, useDiasLetivos } from "@/lib/services";
 
 /**
@@ -225,7 +226,17 @@ export function TelaPrancheta({ podeSolicitar }: { podeSolicitar: boolean }) {
                         size="sm"
                         variant={atende ? "default" : "outline"}
                       >
-                        <Link href="/reservas/nova">Solicitar</Link>
+                        <Link
+                          href={linkDeNovaReserva({
+                            labId: lab.id,
+                            data: dia,
+                            horario,
+                            alunos,
+                            projetor,
+                          })}
+                        >
+                          Solicitar
+                        </Link>
                       </Button>
                     ) : null}
                   </Card>
