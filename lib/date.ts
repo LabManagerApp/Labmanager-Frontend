@@ -132,3 +132,23 @@ export function formatDayMonth(key: DateKey): string {
 export function formatWeekdayDate(key: DateKey): string {
   return `${WEEKDAYS_LONG[weekdayIndex(key)]}, ${formatDayMonth(key)}`;
 }
+
+/** Segunda-feira da semana de uma data. */
+export function startOfWeek(key: DateKey): DateKey {
+  return addDays(key, -weekdayIndex(key));
+}
+
+/** De segunda a sexta, a partir da segunda-feira informada. */
+export function weekdays(monday: DateKey): DateKey[] {
+  return Array.from({ length: 5 }, (_, i) => addDays(monday, i));
+}
+
+/** "9 a 13 de novembro" ou "30 de novembro a 4 de dezembro". */
+export function formatWeekRange(monday: DateKey): string {
+  const first = parseDateKey(monday);
+  const last = parseDateKey(addDays(monday, 4));
+  const sameMonth = first.getMonth() === last.getMonth();
+  return sameMonth
+    ? `${first.getDate()} a ${last.getDate()} de ${MONTHS_LONG[last.getMonth()]}`
+    : `${first.getDate()} de ${MONTHS_LONG[first.getMonth()]} a ${last.getDate()} de ${MONTHS_LONG[last.getMonth()]}`;
+}
