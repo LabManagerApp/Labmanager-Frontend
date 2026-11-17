@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, Plus, Search } from "lucide-react";
 
+import { Campo, InputComIcone } from "@/components/campo";
 import { LabCard } from "@/components/lab-card";
 import { Logo } from "@/components/logo";
 import { MonthCalendar } from "@/components/month-calendar";
@@ -15,6 +16,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { DatePickerDemo, SegmentedDemo, WeekGridDemo } from "./demos";
@@ -40,6 +49,7 @@ const SECTIONS = [
   { id: "botoes", label: "Botões" },
   { id: "status", label: "Status" },
   { id: "indicadores", label: "Indicadores" },
+  { id: "campos", label: "Campos" },
   { id: "alertas", label: "Alertas" },
   { id: "abas", label: "Abas e segmentado" },
   { id: "labcard", label: "Card de laboratório" },
@@ -336,6 +346,66 @@ export default function DesignSystemPage() {
             <StatTile label="Grade" value={2} />
             <StatTile label="Avulsas" value={4} />
             <StatTile label="Aprovadas hoje" value={0} />
+          </div>
+        </Section>
+
+        <Section
+          id="campos"
+          title="Campos"
+          description="Rótulo em cima, dica ou erro embaixo. A validação aparece no próprio campo, e a mensagem diz o que fazer."
+        >
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Campo
+              rotulo="Disciplina"
+              htmlFor="ds-disciplina"
+              dica="Como aparece na grade."
+            >
+              <Input
+                id="ds-disciplina"
+                defaultValue="Interação Humano-Computador"
+              />
+            </Campo>
+            <Campo
+              rotulo="Alunos"
+              htmlFor="ds-alunos"
+              erro="O Lab 03 comporta 40 alunos."
+            >
+              <Input id="ds-alunos" defaultValue="44" aria-invalid />
+            </Campo>
+            <Campo rotulo="Laboratório" htmlFor="ds-lab">
+              <Select defaultValue="lab-03">
+                <SelectTrigger id="ds-lab">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="lab-03">
+                    Lab 03 · 40 lugares · projetor
+                  </SelectItem>
+                  <SelectItem value="lab-04">
+                    Lab 04 · 40 lugares · projetor
+                  </SelectItem>
+                  <SelectItem value="lab-05">Lab 05 · 32 lugares</SelectItem>
+                </SelectContent>
+              </Select>
+            </Campo>
+            <div className="lg:col-span-2">
+              <label htmlFor="ds-busca" className="sr-only">
+                Buscar
+              </label>
+              <InputComIcone
+                id="ds-busca"
+                type="search"
+                icone={Search}
+                placeholder="Buscar laboratório, disciplina ou professor"
+              />
+            </div>
+            <Campo rotulo="Desabilitado" htmlFor="ds-off">
+              <Input
+                id="ds-off"
+                disabled
+                defaultValue="Definido pelo administrador"
+              />
+            </Campo>
           </div>
         </Section>
 
