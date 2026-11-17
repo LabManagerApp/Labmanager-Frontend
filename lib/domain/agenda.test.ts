@@ -100,6 +100,8 @@ describe("eventos da semana", () => {
       tipo: "pendente",
       titulo: "Minicurso de Python",
       subtitulo: "Aguardando aprovação",
+      responsavel: "Profa. Marina Duarte",
+      responsavelId: "marina-duarte",
     });
   });
 
