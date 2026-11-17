@@ -25,6 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -408,6 +409,16 @@ export default function DesignSystemPage() {
                 icone={Search}
                 placeholder="Buscar laboratório, disciplina ou professor"
               />
+            </div>
+            <div className="flex flex-col justify-end gap-2 pb-2.5">
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox defaultChecked />
+                Precisa de projetor
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox />
+                Reservar toda semana
+              </label>
             </div>
             <Campo rotulo="Desabilitado" htmlFor="ds-off">
               <Input
