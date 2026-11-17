@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 
+import { DemoStoreProvider } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -25,7 +26,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={cn("h-full antialiased", outfit.variable)}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <DemoStoreProvider>{children}</DemoStoreProvider>
+      </body>
     </html>
   );
 }
