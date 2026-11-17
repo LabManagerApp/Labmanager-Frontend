@@ -100,12 +100,14 @@ export function TabelaCelula({
 export function Principal({
   titulo,
   detalhe,
+  className,
 }: {
   titulo: React.ReactNode;
   detalhe?: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <span className="flex flex-col items-start">
+    <span className={cn("flex flex-col items-start", className)}>
       <span className="font-medium">{titulo}</span>
       {detalhe ? (
         <span className="text-xs text-ink-muted">{detalhe}</span>
