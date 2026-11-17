@@ -122,6 +122,43 @@ curl "http://localhost:3000/api/solicitacoes?status=pendente&tipo=grade"
 
 As rotas leem os dados por `lib/services/servidor.ts`, o mesmo ponto de troca para uma API real.
 
+## O que é simulado
+
+Esta é uma demonstração: **não existe banco de dados, servidor de e-mail, autenticação nem integração externa**. Tudo o que parece real é simulado:
+
+| O que aparece na tela                        | Como funciona de verdade                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Data e hora                                  | Fixas em quinta, 12 de novembro de 2026, 19h00 (`lib/mocks/agora.ts`), nunca o relógio do computador                           |
+| Login, senha e perfis                        | Qualquer senha não vazia entra; o perfil fica num cookie (RBAC simulado em `proxy.ts`)                                         |
+| Laboratórios, grade, reservas e solicitações | Dados de exemplo em `lib/mocks`, tirados do protótipo                                                                          |
+| Aprovar, negar, cancelar e criar reservas    | Alteram um estado guardado no `localStorage` do navegador; "Restaurar dados de demonstração" (menu do usuário) volta ao início |
+| Indicadores do painel e relatórios           | Números fixos do protótipo (`lib/mocks/indicadores.ts` e `relatorios.ts`)                                                      |
+| Notificações e e-mails                       | Textos de exemplo; nenhum e-mail é enviado                                                                                     |
+| API REST                                     | Só leitura, servindo os dados iniciais                                                                                         |
+
+## Decisões
+
+- **Uma camada entre as telas e os dados.** As telas só falam com `lib/services`; trocar os dados simulados por uma API real mexe só nessa camada.
+- **Regras de negócio puras e testadas.** Ocupação, conflito, melhor laboratório, prazo de 24 horas e justificativa mínima ficam em `lib/domain`, sem React, com testes Jest.
+- **`proxy.ts` no lugar de `middleware.ts`.** O Next.js 16 renomeou o arquivo.
+- **Sem banco.** O projeto não terá banco de dados de nenhum tipo nesta fase.
+- **Bibliotecas.** Só as da stack definida e as que o shadcn/ui pede: `react-day-picker` e `date-fns` (calendário), `recharts` (gráficos) e `sonner` (avisos).
+- **Acessibilidade.** Todo status tem texto e ponto, nunca só cor; calendário e tabelas usam elementos reais; os gráficos trazem o valor escrito e uma tabela para leitor de tela.
+
+## Qualidade
+
+Lighthouse (acessibilidade, emulação de celular) em todas as telas, com a meta de 80 pontos do projeto:
+
+| Tela                                                                                                             | Pontos   |
+| ---------------------------------------------------------------------------------------------------------------- | -------- |
+| Login, Aluno, Laboratórios, Detalhe do laboratório, Prancheta, Minhas reservas, Painel, Solicitações, Relatórios | 100      |
+| Nova reserva                                                                                                     | 99 a 100 |
+| Design system                                                                                                    | 100      |
+
+Nenhuma tela tem rolagem horizontal em 320px, 768px e 1024px. Os testes automatizados cobrem as regras de negócio, o estado e a API (`npm test`).
+
+Para apresentar o projeto, use o [checklist de apresentação](docs/checklist-de-apresentacao.md).
+
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
@@ -147,4 +184,4 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 10 · Solicitações
 - [x] Fase 11 · Relatórios
 - [x] Fase 12 · API Routes
-- [ ] Fase 13 · Acabamento
+- [x] Fase 13 · Acabamento
