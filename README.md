@@ -69,6 +69,22 @@ A página `/design-system` reúne os tokens e os componentes base, para conferir
 - **Componentes do sistema** em `components/`: StatusBadge, Kpi e StatTile, LabCard, SegmentedControl, MonthCalendar, WeekGrid, Legend e Logo.
 - **Datas** são trafegadas como `AAAA-MM-DD` e formatadas em pt-BR por `lib/date.ts`, sem depender do fuso do navegador.
 
+## Login e perfis de demonstração
+
+Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil e digite **qualquer senha não vazia**.
+
+| Perfil        | Usuário              | Começa em       | Rotas liberadas                                                                     |
+| ------------- | -------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| Aluno         | Beatriz Teles        | `/aluno`        | `/aluno`                                                                            |
+| Professor     | Profa. Marina Duarte | `/laboratorios` | `/laboratorios`, `/prancheta`, `/reservas/nova`, `/minhas-reservas`                 |
+| Administrador | Carlos Lima          | `/admin`        | `/admin`, `/admin/solicitacoes`, `/admin/relatorios`, `/laboratorios`, `/prancheta` |
+
+- **Sessão simulada.** O perfil fica num cookie (`labmanager-perfil`). Não há senha nem usuário de verdade.
+- **RBAC simulado.** O arquivo `proxy.ts` lê o cookie antes de cada página: sem login, manda para o login guardando o destino; em rota de outro perfil, volta para o início do perfil. No Next.js 16, `proxy.ts` é o novo nome do antigo `middleware.ts`. As regras ficam em `lib/domain/acesso.ts`, com testes.
+- **Menu do usuário.** Traz "Restaurar dados de demonstração", que desfaz aprovações, reservas e cancelamentos, além de "Trocar de perfil" e "Sair".
+- **Celular.** Abaixo de 768px, a navegação vira uma barra fixa no rodapé.
+- **`/design-system`** é aberta a todos.
+
 ## Dados simulados e regras de negócio
 
 - **Momento da demonstração.** Tudo acontece na quinta-feira, 12 de novembro de 2026, às 19h00 (`lib/mocks/agora.ts`), nunca na data do computador.
@@ -92,7 +108,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 0 · Setup do projeto
 - [x] Fase 1 · Design system
 - [x] Fase 2 · Domínio e dados simulados
-- [ ] Fase 3 · Layout, navegação e login
+- [x] Fase 3 · Layout, navegação e login
 - [ ] Fase 4 · Aluno
 - [ ] Fase 5 · Laboratórios
 - [ ] Fase 6 · Prancheta

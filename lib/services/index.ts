@@ -16,8 +16,8 @@ import {
 } from "@/lib/domain/agenda";
 import { horarioAtual } from "@/lib/domain/horarios";
 import { justificativaValida, podeCancelarAula } from "@/lib/domain/regras";
-import type { DadosAgenda, HorarioId } from "@/lib/domain/tipos";
-import { AGORA, SEMESTRE, USUARIO_DEMO } from "@/lib/mocks";
+import type { DadosAgenda, HorarioId, Perfil } from "@/lib/domain/tipos";
+import { AGORA, NOTIFICACOES, SEMESTRE, USUARIO_DEMO } from "@/lib/mocks";
 
 import { proximoIdDeSolicitacao, type NovaSolicitacao } from "./reducer";
 import { useStore } from "./store";
@@ -121,8 +121,10 @@ export function useSolicitacoesDoProfessor(professorId: string) {
   );
 }
 
-export function useNotificacoesLidas() {
-  return useStore().estado.notificacoesLidas;
+/** Avisos do perfil e se ainda há algum não lido. */
+export function useNotificacoes(perfil: Perfil) {
+  const lidas = useStore().estado.notificacoesLidas.includes(perfil);
+  return { itens: NOTIFICACOES[perfil], naoLidas: !lidas };
 }
 
 /** Ações da demonstração. Lançam erro quando a regra de negócio não deixa. */
@@ -189,8 +191,8 @@ export function useAcoes() {
           autorId: USUARIO_DEMO.professor,
         });
       },
-      marcarNotificacoesLidas() {
-        dispatch({ tipo: "marcarNotificacoesLidas" });
+      marcarNotificacoesLidas(perfil: Perfil) {
+        dispatch({ tipo: "marcarNotificacoesLidas", perfil });
       },
       restaurarDemonstracao() {
         dispatch({ tipo: "restaurar" });

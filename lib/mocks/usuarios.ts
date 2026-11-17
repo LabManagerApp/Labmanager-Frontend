@@ -6,6 +6,7 @@ export const USUARIOS: Usuario[] = [
     nome: "Beatriz Teles",
     email: "beatriz.teles@unisantos.br",
     perfil: "aluno",
+    cargo: "Aluna · SI",
   },
   {
     id: "marina-duarte",
@@ -13,6 +14,7 @@ export const USUARIOS: Usuario[] = [
     titulo: "Profa.",
     email: "marina.duarte@unisantos.br",
     perfil: "professor",
+    cargo: "Professora",
   },
   {
     id: "paulo-nogueira",
@@ -47,6 +49,7 @@ export const USUARIOS: Usuario[] = [
     nome: "Carlos Lima",
     email: "carlos.lima@unisantos.br",
     perfil: "admin",
+    cargo: "Administrador",
   },
   { id: "coordenacao-si", nome: "Coordenação de SI", perfil: "admin" },
 ];

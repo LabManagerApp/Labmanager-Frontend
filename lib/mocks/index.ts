@@ -13,6 +13,7 @@ import { USUARIOS } from "./usuarios";
 export { AGORA } from "./agora";
 export { FERIADOS, SEMESTRE } from "./calendario";
 export { USUARIO_DEMO } from "./usuarios";
+export { NOTIFICACOES, type Notificacao } from "./notificacoes";
 
 /** Uma cópia nova dos dados iniciais (pode ser alterada à vontade). */
 export function dadosIniciais(): DadosAgenda {

@@ -3,22 +3,23 @@
  * tela. Fica gravado no localStorage para a demonstração continuar depois
  * de recarregar a página.
  */
-import type { DadosAgenda } from "@/lib/domain/tipos";
+import type { DadosAgenda, Perfil } from "@/lib/domain/tipos";
 import { dadosIniciais } from "@/lib/mocks";
 
-export const VERSAO_DO_ESTADO = 1;
+export const VERSAO_DO_ESTADO = 2;
 export const CHAVE_DO_ESTADO = "labmanager:demo";
 
 export type EstadoDemo = DadosAgenda & {
   versao: typeof VERSAO_DO_ESTADO;
-  notificacoesLidas: boolean;
+  /** Perfis que já marcaram as notificações como lidas. */
+  notificacoesLidas: Perfil[];
 };
 
 export function estadoInicial(): EstadoDemo {
   return {
     ...dadosIniciais(),
     versao: VERSAO_DO_ESTADO,
-    notificacoesLidas: false,
+    notificacoesLidas: [],
   };
 }
 

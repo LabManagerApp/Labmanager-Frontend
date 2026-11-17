@@ -188,7 +188,10 @@ describe("restaurar e persistir", () => {
       getItem: (k: string) => memoria.get(k) ?? null,
       setItem: (k: string, v: string) => void memoria.set(k, v),
     };
-    const estado = aplicar({ tipo: "marcarNotificacoesLidas" });
+    const estado = aplicar({
+      tipo: "marcarNotificacoesLidas",
+      perfil: "professor",
+    });
     salvarEstado(storage, estado);
     expect(carregarEstado(storage)).toEqual(estado);
   });
@@ -196,7 +199,7 @@ describe("restaurar e persistir", () => {
   it("ignora estado corrompido ou de outra versão", () => {
     const storage = (valor: string) => ({ getItem: () => valor });
     expect(carregarEstado(storage("{quebrado"))).toBeNull();
-    expect(carregarEstado(storage(JSON.stringify({ versao: 99 })))).toBeNull();
+    expect(carregarEstado(storage(JSON.stringify({ versao: 1 })))).toBeNull();
     expect(carregarEstado(undefined)).toBeNull();
     expect(CHAVE_DO_ESTADO).toBe("labmanager:demo");
   });
