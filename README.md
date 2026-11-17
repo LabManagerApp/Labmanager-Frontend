@@ -65,7 +65,7 @@ As telas acessam dados só por `lib/services`. Trocar os dados simulados por uma
 A página `/design-system` reúne os tokens e os componentes base, para conferir e apresentar.
 
 - **Tokens.** Cores, tipografia, raios e sombras estão em `app/globals.css`, com os nomes do protótipo (`bg-brand`, `text-ink-muted`, `text-kpi`, `rounded-lg`, `shadow-card`…). As variáveis do shadcn/ui apontam para esses tokens.
-- **Componentes do shadcn/ui** em `components/ui/`, restilizados com os tokens: Button, Badge, Card, Alert, Tabs, Calendar, Input, Select e Checkbox. Os botões "Solicitar" das outras telas levam laboratório, data e horário já preenchidos para Nova reserva. A tabela responsiva (`components/tabela.tsx`) vira cards empilhados no celular. O calendário mensal usa o Calendar (react-day-picker), que traz a navegação pelo teclado.
+- **Componentes do shadcn/ui** em `components/ui/`, restilizados com os tokens: Button, Badge, Card, Alert, Tabs, Calendar, Input, Select, Checkbox e Textarea. Os botões "Solicitar" das outras telas levam laboratório, data e horário já preenchidos para Nova reserva. A tabela responsiva (`components/tabela.tsx`) vira cards empilhados no celular. O calendário mensal usa o Calendar (react-day-picker), que traz a navegação pelo teclado.
 - **Componentes do sistema** em `components/`: StatusBadge, Kpi e StatTile, LabCard, SegmentedControl, MonthCalendar, WeekGrid, Legend e Logo.
 - **Datas** são trafegadas como `AAAA-MM-DD` e formatadas em pt-BR por `lib/date.ts`, sem depender do fuso do navegador.
 
@@ -116,7 +116,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 7 · Nova reserva
 - [x] Fase 8 · Minhas reservas
 - [x] Fase 9 · Painel do administrador
-- [ ] Fase 10 · Solicitações
+- [x] Fase 10 · Solicitações
 - [ ] Fase 11 · Relatórios
 - [ ] Fase 12 · API Routes e schema Prisma
 - [ ] Fase 13 · Acabamento

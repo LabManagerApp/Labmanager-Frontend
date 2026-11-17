@@ -30,6 +30,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -426,6 +427,19 @@ export default function DesignSystemPage() {
                 Reservar toda semana
               </label>
             </div>
+            <Campo
+              rotulo="Justificativa (mínimo de 20 caracteres)"
+              htmlFor="ds-justificativa"
+              erro="Escreva pelo menos 20 caracteres para negar."
+              className="md:col-span-2"
+            >
+              <Textarea
+                id="ds-justificativa"
+                placeholder="Explique o motivo ao professor"
+                defaultValue="Sem vaga"
+                aria-invalid
+              />
+            </Campo>
             <Campo rotulo="Desabilitado" htmlFor="ds-off">
               <Input
                 id="ds-off"
