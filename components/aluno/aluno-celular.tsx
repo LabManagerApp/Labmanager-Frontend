@@ -36,7 +36,7 @@ function CartaoDoLab({
   return (
     <Card className="gap-2 p-4" role="article" aria-label={lab.nome}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-subtitle">{lab.nome}</h3>
+        <h2 className="text-subtitle">{lab.nome}</h2>
         {selo}
       </div>
       <p className="text-body-sm text-ink-muted">{descricao}</p>

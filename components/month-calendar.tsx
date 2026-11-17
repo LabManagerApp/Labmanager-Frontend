@@ -10,7 +10,7 @@ import { Calendar } from "@/components/ui/calendar";
 import {
   dayOf,
   formatMonthYear,
-  formatShortDate,
+  formatDayLabel,
   isWeekend,
   monthOf,
   parseDateKey,
@@ -42,7 +42,7 @@ export type CalendarDayInfo = {
 type CellKind = CalendarDayKind | "selected" | "today" | "out" | "none";
 
 const CELL_STYLES: Record<CellKind, string> = {
-  out: "text-ink-muted opacity-55",
+  out: "font-normal text-ink-muted",
   off: "bg-surface-muted text-ink-muted",
   has: "bg-brand-soft font-medium text-brand-strong",
   today: "bg-ink font-medium text-on-ink",
@@ -102,7 +102,7 @@ function dayLabel(ctx: MonthContext, key: DateKey) {
   else if (inMonth && isOffDay(ctx, key)) parts.push(DEFAULT_DESCRIPTION.off);
   if (ctx.large && info?.note) parts.push(info.note);
   if (!inMonth) parts.push("fora do mês");
-  return [formatShortDate(key), ...parts].join(", ");
+  return [formatDayLabel(key), ...parts].join(", ");
 }
 
 function cellClass(ctx: MonthContext, key: DateKey) {
@@ -138,18 +138,20 @@ function MonthDay({ day, modifiers, children, ...props }: DayProps) {
   const ctx = useMonthContext();
   void modifiers;
   const key = toDateKey(day.date);
+  if (ctx.interactive) {
+    return <td {...props}>{children}</td>;
+  }
+  // Sem seleção, o nome vai como texto escondido dentro da célula: um aria-label
+  // na célula não conteria o texto visível (número e nota) e confunde o leitor.
   return (
-    <td {...props}>
-      {ctx.interactive ? (
-        children
-      ) : (
-        <span
-          aria-current={key === ctx.today ? "date" : undefined}
-          className={cellClass(ctx, key)}
-        >
-          <DayContent ctx={ctx} dayKey={key} />
-        </span>
-      )}
+    <td {...props} aria-label={undefined}>
+      <span
+        aria-current={key === ctx.today ? "date" : undefined}
+        className={cellClass(ctx, key)}
+      >
+        <DayContent ctx={ctx} dayKey={key} />
+        <span className="sr-only">{dayLabel(ctx, key)}</span>
+      </span>
     </td>
   );
 }

@@ -83,7 +83,7 @@ function capitalizar(texto: string) {
 function Divisor({ titulo }: { titulo: string }) {
   return (
     <div className="flex items-center gap-3 pt-2">
-      <h3 className="text-subtitle">{titulo}</h3>
+      <h2 className="text-subtitle">{titulo}</h2>
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
     </div>
   );
@@ -293,7 +293,7 @@ export function TelaNovaReserva() {
                           key={d}
                           type="button"
                           aria-pressed={form.diaDaSemana === d}
-                          aria-label={capitalizar(WEEKDAYS_LONG[d])}
+                          aria-label={`${WEEKDAYS_SHORT[d]}, ${WEEKDAYS_LONG[d]}`}
                           onClick={() => mudar({ diaDaSemana: d })}
                           className={cn(
                             "h-10 min-w-14 rounded-md border px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-brand-soft",

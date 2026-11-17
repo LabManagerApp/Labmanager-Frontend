@@ -257,6 +257,7 @@ export function TelaLaboratorios({
             <li key={lab.id} className="flex">
               <LabCard
                 className="flex-1"
+                headingLevel="h2"
                 name={lab.nome}
                 capacity={lab.capacidade}
                 location={lab.local}

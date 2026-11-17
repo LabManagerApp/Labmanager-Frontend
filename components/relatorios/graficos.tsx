@@ -81,6 +81,7 @@ export function GraficoDeOcupacaoPorLab({
         aria-hidden="true"
       >
         <BarChart
+          accessibilityLayer={false}
           data={dados}
           layout="vertical"
           margin={{ top: 4, right: 44, bottom: 4, left: 0 }}
@@ -136,6 +137,7 @@ export function GraficoDeOcupacaoPorTurno({
         aria-hidden="true"
       >
         <BarChart
+          accessibilityLayer={false}
           data={dados}
           margin={{ top: 22, right: 8, bottom: 0, left: 8 }}
         >
