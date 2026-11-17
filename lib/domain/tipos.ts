@@ -1,0 +1,99 @@
+/*
+ * Entidades do domínio. Espelham as 4 entidades do modelo de dados
+ * (Laboratório, Usuário, Solicitação de Reserva e Reserva) e são o contrato
+ * entre os dados simulados, as regras de negócio e os serviços.
+ */
+import type { DateKey } from "@/lib/date";
+
+export type { DateKey };
+
+/** Índice do horário de aula em HORARIOS (0 = 07h30 … 5 = 20h50). */
+export type HorarioId = number;
+
+export type Perfil = "aluno" | "professor" | "admin";
+
+export type Usuario = {
+  id: string;
+  nome: string;
+  /** "Prof." ou "Profa.", exibido antes do nome. */
+  titulo?: string;
+  email?: string;
+  perfil: Perfil;
+};
+
+export type Laboratorio = {
+  id: string;
+  /** "Lab 03" */
+  nome: string;
+  capacidade: number;
+  /** "Bloco M" */
+  bloco: string;
+  /** "Bloco M, 2º andar" */
+  local: string;
+  projetor: boolean;
+  softwares: string[];
+  /** Período em que o laboratório fica fechado para manutenção (dias úteis). */
+  manutencao?: { inicio: DateKey; fim: DateKey };
+};
+
+export type TipoReserva = "grade" | "avulsa";
+
+/**
+ * Reserva confirmada de um laboratório num horário. Avulsa tem uma data;
+ * grade tem as datas de toda a recorrência semanal.
+ */
+export type Reserva = {
+  id: string;
+  labId: string;
+  tipo: TipoReserva;
+  horario: HorarioId;
+  datas: DateKey[];
+  /** Ocorrências canceladas individualmente. */
+  datasCanceladas: DateKey[];
+  disciplina: string;
+  responsavelId: string;
+  solicitacaoId?: string;
+  status: "ativa" | "cancelada";
+};
+
+export type StatusSolicitacao =
+  "pendente" | "aprovada" | "negada" | "cancelada";
+
+export type EventoHistorico = {
+  data: DateKey;
+  texto: string;
+  autorId: string;
+};
+
+export type Solicitacao = {
+  id: string;
+  disciplina: string;
+  professorId: string;
+  /** "Sistemas de Informação · 5º sem." */
+  curso: string;
+  alunos: number;
+  tipo: TipoReserva;
+  horario: HorarioId;
+  datas: DateKey[];
+  labPreferido?: string;
+  projetor: boolean;
+  softwares: string[];
+  enviadaEm: DateKey;
+  status: StatusSolicitacao;
+  labAtribuido?: string;
+  justificativa?: string;
+  /** Do mais recente para o mais antigo. */
+  historico: EventoHistorico[];
+};
+
+/** Tudo o que as regras precisam para responder sobre a agenda. */
+export type DadosAgenda = {
+  laboratorios: Laboratorio[];
+  usuarios: Usuario[];
+  reservas: Reserva[];
+  solicitacoes: Solicitacao[];
+  feriados: DateKey[];
+};
+
+/** Momento de referência: a data e a hora "de agora". */
+export type Agora = { data: DateKey; hora: string };
