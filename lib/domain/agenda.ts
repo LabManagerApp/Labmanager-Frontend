@@ -184,6 +184,7 @@ export function eventosDoLaboratorio(
   dados: DadosAgenda,
   labId: string,
   dias: DateKey[],
+  { pendentes = true }: { pendentes?: boolean } = {},
 ): EventoDaAgenda[] {
   const eventos: EventoDaAgenda[] = [];
   for (const data of dias) {
@@ -199,7 +200,7 @@ export function eventosDoLaboratorio(
         });
         continue;
       }
-      if (ehDiaSemAula(dados, data)) continue;
+      if (!pendentes || ehDiaSemAula(dados, data)) continue;
       const pendente = dados.solicitacoes.find(
         (s) =>
           s.status === "pendente" &&

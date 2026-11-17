@@ -109,6 +109,13 @@ describe("eventos da semana", () => {
     expect(eventos.filter((e) => e.tipo === "pendente")).toHaveLength(0);
   });
 
+  it("pode esconder as pendentes, como na tela do aluno", () => {
+    const eventos = eventosDoLaboratorio(dados, "lab-03", ["2026-11-27"], {
+      pendentes: false,
+    });
+    expect(eventos.some((e) => e.tipo === "pendente")).toBe(false);
+  });
+
   it("a semana de 9 a 13 nov do Lab 03 tem 5 aulas de grade", () => {
     const dias = [
       "2026-11-09",
