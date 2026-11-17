@@ -6,6 +6,15 @@ import { LabCard } from "@/components/lab-card";
 import { Logo } from "@/components/logo";
 import { MonthCalendar } from "@/components/month-calendar";
 import { Kpi, StatTile } from "@/components/stat";
+import {
+  Principal,
+  Tabela,
+  TabelaCabecalho,
+  TabelaCelula,
+  TabelaCorpo,
+  TabelaLinha,
+  TabelaTitulo,
+} from "@/components/tabela";
 import { Chip, StatusBadge, STATUSES } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -50,6 +59,7 @@ const SECTIONS = [
   { id: "status", label: "Status" },
   { id: "indicadores", label: "Indicadores" },
   { id: "campos", label: "Campos" },
+  { id: "tabela", label: "Tabela" },
   { id: "alertas", label: "Alertas" },
   { id: "abas", label: "Abas e segmentado" },
   { id: "labcard", label: "Card de laboratório" },
@@ -407,6 +417,71 @@ export default function DesignSystemPage() {
               />
             </Campo>
           </div>
+        </Section>
+
+        <Section
+          id="tabela"
+          title="Tabela"
+          description="Primeira coluna com o dado principal e uma segunda linha em small. Status e tipo em badge, uma ação pequena na última coluna. Abaixo de 768px cada linha vira um card empilhado."
+        >
+          <Tabela aria-label="Exemplo de tabela">
+            <TabelaCabecalho>
+              <tr>
+                <TabelaTitulo>Disciplina</TabelaTitulo>
+                <TabelaTitulo>Laboratório</TabelaTitulo>
+                <TabelaTitulo>Tipo</TabelaTitulo>
+                <TabelaTitulo>Status</TabelaTitulo>
+                <TabelaTitulo>
+                  <span className="sr-only">Ações</span>
+                </TabelaTitulo>
+              </tr>
+            </TabelaCabecalho>
+            <TabelaCorpo>
+              {[
+                [
+                  "Engenharia de Software",
+                  "Sistemas de Informação · 38 alunos",
+                  "Lab 03",
+                  "grade",
+                  "aprovada",
+                ],
+                [
+                  "Oficina de Git",
+                  "Extensão · 20 alunos",
+                  "A definir",
+                  "avulsa",
+                  "pendente",
+                ],
+                [
+                  "Reposição de Engenharia de Software",
+                  "Sistemas de Informação · 38 alunos",
+                  "Lab 05",
+                  "avulsa",
+                  "negada",
+                ],
+              ].map(([titulo, detalhe, lab, tipo, status]) => (
+                <TabelaLinha key={titulo}>
+                  <TabelaCelula>
+                    <Principal titulo={titulo} detalhe={detalhe} />
+                  </TabelaCelula>
+                  <TabelaCelula rotulo="Laboratório">{lab}</TabelaCelula>
+                  <TabelaCelula rotulo="Tipo">
+                    <StatusBadge status={tipo as "grade" | "avulsa"} />
+                  </TabelaCelula>
+                  <TabelaCelula rotulo="Status">
+                    <StatusBadge
+                      status={status as "aprovada" | "pendente" | "negada"}
+                    />
+                  </TabelaCelula>
+                  <TabelaCelula className="md:text-right">
+                    <Button variant="outline" size="sm">
+                      Ver
+                    </Button>
+                  </TabelaCelula>
+                </TabelaLinha>
+              ))}
+            </TabelaCorpo>
+          </Tabela>
         </Section>
 
         <Section
