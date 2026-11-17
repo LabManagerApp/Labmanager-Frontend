@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 
-import { EmConstrucao } from "@/components/app/em-construcao";
+import { TelaSolicitacoes } from "@/components/solicitacoes/tela-solicitacoes";
 
 export const metadata: Metadata = { title: "Solicitações" };
 
-export default function Pagina() {
-  return (
-    <EmConstrucao
-      titulo="Solicitações"
-      descricao="Fila de pedidos para aprovar ou negar."
-      fase={10}
-    />
-  );
+export default function PaginaDeSolicitacoes() {
+  return <TelaSolicitacoes />;
 }
