@@ -37,10 +37,13 @@ export function Kpi({
 export function StatTile({
   label,
   value,
+  complement,
   className,
 }: {
   label: string;
   value: React.ReactNode;
+  /** Linha pequena depois do valor, como "até 20h50" ou "lugares". */
+  complement?: string;
   className?: string;
 }) {
   return (
@@ -52,6 +55,9 @@ export function StatTile({
     >
       <span className="text-body-sm text-ink-muted">{label}</span>
       <span className="text-[28px] leading-8">{value}</span>
+      {complement ? (
+        <span className="-mt-2 text-body-sm text-ink-muted">{complement}</span>
+      ) : null}
     </div>
   );
 }
