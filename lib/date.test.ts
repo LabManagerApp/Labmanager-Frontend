@@ -1,6 +1,7 @@
 import {
   addDays,
   addMonths,
+  formatDateList,
   weeksBetween,
   buildMonthGrid,
   formatWeekRange,
@@ -102,5 +103,22 @@ describe("meses e semanas", () => {
     expect(weeksBetween("2026-11-12", "2026-11-18")).toBe(1);
     expect(weeksBetween("2026-11-12", "2026-11-02")).toBe(-1);
     expect(weeksBetween("2026-11-12", "2026-11-29")).toBe(2);
+  });
+});
+
+describe("lista de datas", () => {
+  it("junta as datas do mesmo mês", () => {
+    expect(formatDateList(["2026-11-18"])).toBe("18 nov");
+    expect(formatDateList(["2026-11-18", "2026-11-25"])).toBe("18 e 25 nov");
+    expect(formatDateList(["2026-11-16", "2026-11-23", "2026-11-30"])).toBe(
+      "16, 23 e 30 nov",
+    );
+  });
+
+  it("repete o mês quando passa de um mês", () => {
+    expect(formatDateList(["2026-11-30", "2026-12-07", "2026-12-14"])).toBe(
+      "30 nov, 7 dez e 14 dez",
+    );
+    expect(formatDateList([])).toBe("");
   });
 });
