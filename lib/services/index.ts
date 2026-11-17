@@ -9,6 +9,7 @@ import * as React from "react";
 import type { DateKey } from "@/lib/date";
 import {
   aulasDoDia,
+  diasComAulaNoMes,
   aulasNoMes,
   eventosDoLaboratorio,
   nomeDoUsuario,
@@ -21,6 +22,7 @@ import type { DadosAgenda, HorarioId, Perfil } from "@/lib/domain/tipos";
 import {
   AGORA,
   AVISOS_DO_ALUNO,
+  INDICADORES,
   NOTIFICACOES,
   SEMESTRE,
   USUARIO_DEMO,
@@ -105,6 +107,21 @@ export function useDiasLetivos(inicio: DateKey, fim: DateKey) {
   return React.useMemo(
     () => diasLetivos({ feriados }, inicio, fim),
     [feriados, inicio, fim],
+  );
+}
+
+/** Indicadores de resumo do painel que o protótipo mostra como números fixos. */
+export function useIndicadoresDoPainel() {
+  return INDICADORES;
+}
+
+/** Dias do mês com pelo menos uma aula nos laboratórios indicados. */
+export function useDiasComAula(ano: number, mes: number, labIds: string[]) {
+  const dados = useDadosAgenda();
+  const chave = labIds.join(",");
+  return React.useMemo(
+    () => diasComAulaNoMes(dados, chave ? chave.split(",") : [], ano, mes),
+    [dados, chave, ano, mes],
   );
 }
 

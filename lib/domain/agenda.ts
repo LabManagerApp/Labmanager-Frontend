@@ -283,3 +283,18 @@ export function aulasDoDia(
   }
   return aulas;
 }
+
+/** Dias do mês (dias letivos) em que pelo menos um dos laboratórios tem aula. */
+export function diasComAulaNoMes(
+  dados: DadosAgenda,
+  labIds: string[],
+  ano: number,
+  mes: number,
+): DateKey[] {
+  return buildMonthGrid(ano, mes).filter(
+    (data) =>
+      monthOf(data) === mes &&
+      !ehDiaSemAula(dados, data) &&
+      aulasDoDia(dados, data, labIds).length > 0,
+  );
+}

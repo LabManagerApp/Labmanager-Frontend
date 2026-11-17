@@ -3,6 +3,7 @@ import { AGORA, dadosIniciais } from "@/lib/mocks";
 import {
   aulasDoDia,
   aulasNoMes,
+  diasComAulaNoMes,
   eventosDoLaboratorio,
   ocupacao,
   statusDoLaboratorio,
@@ -148,5 +149,22 @@ describe("calendário do mês", () => {
     expect(
       hoje.find((a) => a.labId === "lab-01" && a.horario === 4)?.disciplina,
     ).toBe("Estrutura de Dados");
+  });
+});
+
+describe("dias com aula no mês", () => {
+  it("considera só os laboratórios indicados", () => {
+    const todos = diasComAulaNoMes(
+      dados,
+      dados.laboratorios.map((l) => l.id),
+      2026,
+      11,
+    );
+    expect(todos).toContain("2026-11-12");
+    expect(todos).not.toContain("2026-11-02"); // feriado
+    expect(todos).not.toContain("2026-11-14"); // sábado
+    const soBlocoA = diasComAulaNoMes(dados, ["lab-08"], 2026, 11);
+    expect(soBlocoA).toContain("2026-11-10"); // terça: Desenho Técnico
+    expect(soBlocoA).not.toContain("2026-11-11");
   });
 });
