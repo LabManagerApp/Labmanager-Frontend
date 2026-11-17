@@ -65,7 +65,7 @@ As telas acessam dados só por `lib/services`. Trocar os dados simulados por uma
 A página `/design-system` reúne os tokens e os componentes base, para conferir e apresentar.
 
 - **Tokens.** Cores, tipografia, raios e sombras estão em `app/globals.css`, com os nomes do protótipo (`bg-brand`, `text-ink-muted`, `text-kpi`, `rounded-lg`, `shadow-card`…). As variáveis do shadcn/ui apontam para esses tokens.
-- **Componentes do shadcn/ui** em `components/ui/`, restilizados com os tokens: Button, Badge, Card, Alert, Tabs e Calendar. O calendário mensal usa o Calendar (react-day-picker), que traz a navegação pelo teclado.
+- **Componentes do shadcn/ui** em `components/ui/`, restilizados com os tokens: Button, Badge, Card, Alert, Tabs, Calendar, Input e Select. O calendário mensal usa o Calendar (react-day-picker), que traz a navegação pelo teclado.
 - **Componentes do sistema** em `components/`: StatusBadge, Kpi e StatTile, LabCard, SegmentedControl, MonthCalendar, WeekGrid, Legend e Logo.
 - **Datas** são trafegadas como `AAAA-MM-DD` e formatadas em pt-BR por `lib/date.ts`, sem depender do fuso do navegador.
 
@@ -75,7 +75,7 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 
 | Perfil        | Usuário              | Começa em       | Rotas liberadas                                                                     |
 | ------------- | -------------------- | --------------- | ----------------------------------------------------------------------------------- |
-| Aluno         | Beatriz Teles        | `/aluno`        | `/aluno`                                                                            |
+| Aluno         | Beatriz Teles        | `/aluno`        | `/aluno` (web e celular)                                                            |
 | Professor     | Profa. Marina Duarte | `/laboratorios` | `/laboratorios`, `/prancheta`, `/reservas/nova`, `/minhas-reservas`                 |
 | Administrador | Carlos Lima          | `/admin`        | `/admin`, `/admin/solicitacoes`, `/admin/relatorios`, `/laboratorios`, `/prancheta` |
 
@@ -109,7 +109,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 1 · Design system
 - [x] Fase 2 · Domínio e dados simulados
 - [x] Fase 3 · Layout, navegação e login
-- [ ] Fase 4 · Aluno
+- [x] Fase 4 · Aluno
 - [ ] Fase 5 · Laboratórios
 - [ ] Fase 6 · Prancheta
 - [ ] Fase 7 · Nova reserva

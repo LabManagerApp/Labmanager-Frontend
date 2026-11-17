@@ -1,6 +1,9 @@
 import {
   addDays,
   buildMonthGrid,
+  formatWeekRange,
+  startOfWeek,
+  weekdays,
   formatMonthYear,
   formatShortDate,
   isWeekend,
@@ -56,5 +59,30 @@ describe("buildMonthGrid", () => {
     for (let row = 0; row < 6; row++) {
       expect(weekdayIndex(grid[row * 7])).toBe(0);
     }
+  });
+});
+
+describe("semana", () => {
+  it("acha a segunda-feira de qualquer dia da semana", () => {
+    expect(startOfWeek("2026-11-12")).toBe("2026-11-09");
+    expect(startOfWeek("2026-11-15")).toBe("2026-11-09");
+    expect(startOfWeek("2026-11-09")).toBe("2026-11-09");
+  });
+
+  it("lista de segunda a sexta", () => {
+    expect(weekdays("2026-11-09")).toEqual([
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+    ]);
+  });
+
+  it("descreve o intervalo como no protótipo", () => {
+    expect(formatWeekRange("2026-11-09")).toBe("9 a 13 de novembro");
+    expect(formatWeekRange("2026-11-30")).toBe(
+      "30 de novembro a 4 de dezembro",
+    );
   });
 });
