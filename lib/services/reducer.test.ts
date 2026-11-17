@@ -116,6 +116,57 @@ describe("cancelar", () => {
     expect(estado).toBe(inicial);
   });
 
+  it("cancelar a única aula de uma avulsa encerra a reserva", () => {
+    const estado = aplicar(
+      {
+        tipo: "aprovar",
+        solicitacaoId: "r6",
+        labId: "lab-07",
+        agora: AGORA,
+        autorId: admin,
+      },
+      {
+        tipo: "cancelarAula",
+        solicitacaoId: "r6",
+        aula: "2026-11-25",
+        agora: AGORA,
+        autorId: professora,
+      },
+    );
+    expect(solicitacao(estado, "r6")).toMatchObject({ status: "cancelada" });
+    expect(solicitacao(estado, "r6").historico[0].texto).toBe(
+      "Reserva cancelada",
+    );
+    expect(ocupacao(estado, "lab-07", "2026-11-25", 4)).toBeNull();
+  });
+
+  it("cancelar todas deixa de fora a aula que está a menos de 24 horas", () => {
+    // r7: quintas às 20h50; a de hoje (12 nov) começa daqui a 1h50.
+    const estado = aplicar({
+      tipo: "cancelarAulasRestantes",
+      solicitacaoId: "r7",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(solicitacao(estado, "r7").status).toBe("aprovada");
+    expect(solicitacao(estado, "r7").historico[0].texto).toBe(
+      "Aulas canceladas, menos a de 12 nov (fora do prazo)",
+    );
+    expect(ocupacao(estado, "lab-02", "2026-11-12", 5)).not.toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-19", 5)).toBeNull();
+  });
+
+  it("não cancela nada quando todas as restantes estão fora do prazo", () => {
+    const inicial = estadoInicial();
+    const estado = reducer(inicial, {
+      tipo: "cancelarAulasRestantes",
+      solicitacaoId: "r10",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(estado).toBe(inicial);
+  });
+
   it("cancela as aulas restantes e mantém as que já passaram", () => {
     const estado = aplicar({
       tipo: "cancelarAulasRestantes",
