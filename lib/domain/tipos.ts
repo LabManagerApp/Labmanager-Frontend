@@ -19,6 +19,8 @@ export type Usuario = {
   titulo?: string;
   email?: string;
   perfil: Perfil;
+  /** Como aparece no menu do usuário: "Professora", "Aluna · SI"… */
+  cargo?: string;
 };
 
 export type Laboratorio = {

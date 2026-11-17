@@ -12,6 +12,7 @@ import {
 import type {
   Agora,
   EventoHistorico,
+  Perfil,
   Reserva,
   Solicitacao,
 } from "@/lib/domain/tipos";
@@ -26,7 +27,7 @@ export type NovaSolicitacao = Omit<
 export type Acao =
   | { tipo: "carregar"; estado: EstadoDemo }
   | { tipo: "restaurar" }
-  | { tipo: "marcarNotificacoesLidas" }
+  | { tipo: "marcarNotificacoesLidas"; perfil: Perfil }
   | {
       tipo: "criarSolicitacao";
       id: string;
@@ -113,7 +114,11 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
       return estadoInicial();
 
     case "marcarNotificacoesLidas":
-      return { ...estado, notificacoesLidas: true };
+      if (estado.notificacoesLidas.includes(acao.perfil)) return estado;
+      return {
+        ...estado,
+        notificacoesLidas: [...estado.notificacoesLidas, acao.perfil],
+      };
 
     case "criarSolicitacao": {
       if (estado.solicitacoes.some((s) => s.id === acao.id)) return estado;
