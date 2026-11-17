@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
+import { Toaster } from "sonner";
 
 import { DemoStoreProvider } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={cn("h-full antialiased", outfit.variable)}>
       <body className="flex min-h-full flex-col">
         <DemoStoreProvider>{children}</DemoStoreProvider>
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            unstyled: true,
+            classNames: {
+              toast:
+                "flex items-center gap-2.5 rounded-md bg-ink px-[18px] py-3 text-sm font-medium text-on-ink shadow-pop",
+            },
+          }}
+        />
       </body>
     </html>
   );
