@@ -15,6 +15,10 @@ export type LabAvailability = {
   detail: string;
 };
 
+/** O link ou botão do título cobre o card inteiro, para o card todo ser clicável. */
+const OVERLAY =
+  "outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-3 focus-visible:after:ring-brand-soft";
+
 const DETAIL_COLOR: Record<LabAvailability["state"], string> = {
   livre: "text-success",
   ocupado: "text-ink-muted",
@@ -29,6 +33,7 @@ export function LabCard({
   software,
   availability,
   href,
+  onSelect,
   selected = false,
   actions,
   headingLevel: Heading = "h3",
@@ -41,6 +46,8 @@ export function LabCard({
   software: string[];
   availability: LabAvailability;
   href?: string;
+  /** Em vez de abrir uma página, o card inteiro escolhe o laboratório. */
+  onSelect?: () => void;
   /** Contorno brand: o laboratório escolhido no formulário de solicitação. */
   selected?: boolean;
   actions?: React.ReactNode;
@@ -59,12 +66,18 @@ export function LabCard({
       <div className="flex items-start justify-between gap-2">
         <Heading className="text-subtitle">
           {href ? (
-            <Link
-              href={href}
-              className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-3 focus-visible:after:ring-brand-soft"
-            >
+            <Link href={href} className={OVERLAY}>
               {name}
             </Link>
+          ) : onSelect ? (
+            <button
+              type="button"
+              aria-pressed={selected}
+              onClick={onSelect}
+              className={cn(OVERLAY, "text-left")}
+            >
+              {name}
+            </button>
           ) : (
             name
           )}
