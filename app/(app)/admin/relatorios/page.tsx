@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 
-import { EmConstrucao } from "@/components/app/em-construcao";
+import { TelaRelatorios } from "@/components/relatorios/tela-relatorios";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
-export default function Pagina() {
-  return (
-    <EmConstrucao
-      titulo="Relatórios"
-      descricao="Uso dos laboratórios no semestre."
-      fase={11}
-    />
-  );
+export default function PaginaDeRelatorios() {
+  return <TelaRelatorios />;
 }
