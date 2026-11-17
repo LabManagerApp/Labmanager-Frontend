@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 
-import { EmConstrucao } from "@/components/app/em-construcao";
+import { ComPerfil } from "@/components/app/com-perfil";
+import { TelaPrancheta } from "@/components/prancheta/tela-prancheta";
 
 export const metadata: Metadata = { title: "Prancheta" };
 
-export default function Pagina() {
+export default function PaginaDaPrancheta() {
   return (
-    <EmConstrucao
-      titulo="Prancheta"
-      descricao="Laboratórios livres por data e horário."
-      fase={6}
-    />
+    <ComPerfil>
+      {(perfil) => <TelaPrancheta podeSolicitar={perfil === "professor"} />}
+    </ComPerfil>
   );
 }
