@@ -91,6 +91,7 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 - **Dados** em `lib/mocks`: os 8 laboratórios, a grade do semestre 2026/2 (3 ago a 9 dez), as reservas avulsas, as solicitações e os usuários de cada perfil, tirados do protótipo.
 - **Regras** em `lib/domain`, funções puras testadas com Jest: ocupação por laboratório, data e horário; status ("Livre até…", "Ocupado", "Manutenção"); conflito de reservas avulsas e de grade; melhor laboratório para uma solicitação; aulas por dia do mês; prazo de 24 horas para cancelar (uma aula, todas as restantes ou uma solicitação pendente; a aula a menos de 24 horas só o administrador cancela); justificativa mínima para negar.
 - **Estado** em `lib/services`: um store com React Context e `useReducer`, gravado no `localStorage` do navegador. As ações são criar solicitação, aprovar, negar, cancelar e restaurar os dados de demonstração.
+- **Indicadores fixos.** No painel, "Ocupação na semana" (68%) e "Conflitos evitados" (3) vêm de `lib/mocks/indicadores.ts`, como números fixos do protótipo: não dá para calculá-los com tão poucos dados de exemplo.
 - **Serviços.** As telas usam só os hooks de `lib/services` (`useLaboratorios`, `useStatusDosLaboratorios`, `useAcoes`…). Para trocar por uma API real, muda só essa camada.
 
 ## Como contribuir
@@ -114,7 +115,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 6 · Prancheta
 - [x] Fase 7 · Nova reserva
 - [x] Fase 8 · Minhas reservas
-- [ ] Fase 9 · Painel do administrador
+- [x] Fase 9 · Painel do administrador
 - [ ] Fase 10 · Solicitações
 - [ ] Fase 11 · Relatórios
 - [ ] Fase 12 · API Routes e schema Prisma

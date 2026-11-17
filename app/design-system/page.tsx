@@ -4,6 +4,8 @@ import { ArrowUpRight, Plus, Search } from "lucide-react";
 import { Campo, InputComIcone } from "@/components/campo";
 import { ChipToggle } from "@/components/chip-toggle";
 import { LabCard } from "@/components/lab-card";
+import { BarraDeProgresso } from "@/components/barra-de-progresso";
+import { ItemDeSolicitacao } from "@/components/item-de-solicitacao";
 import { Passos } from "@/components/passos";
 import { Logo } from "@/components/logo";
 import { MonthCalendar } from "@/components/month-calendar";
@@ -64,6 +66,7 @@ const SECTIONS = [
   { id: "campos", label: "Campos" },
   { id: "etapas", label: "Etapas" },
   { id: "tabela", label: "Tabela" },
+  { id: "itens", label: "Itens" },
   { id: "alertas", label: "Alertas" },
   { id: "abas", label: "Abas e segmentado" },
   { id: "labcard", label: "Card de laboratório" },
@@ -535,6 +538,42 @@ export default function DesignSystemPage() {
               ))}
             </TabelaCorpo>
           </Tabela>
+        </Section>
+
+        <Section
+          id="itens"
+          title="Item de solicitação e barra de andamento"
+          description="Avatar com as iniciais, disciplina e alunos na primeira linha, professor, tipo e data na segunda. À direita, Aprovar e Negar ou um selo."
+        >
+          <div className="max-w-2xl">
+            <ItemDeSolicitacao
+              iniciais="PN"
+              titulo="Banco de Dados · 42 alunos"
+              detalhe="Prof. Paulo Nogueira · Grade · Segundas, 19h00–20h40"
+            >
+              <Button size="sm">Aprovar</Button>
+              <Button variant="outline" size="sm">
+                Negar
+              </Button>
+            </ItemDeSolicitacao>
+            <ItemDeSolicitacao
+              iniciais="HC"
+              titulo="Governança de TI · 30 alunos"
+              detalhe="Profa. Helena Costa · Avulsa · Qui, 19 nov · 19h00–20h40"
+            >
+              <StatusBadge status="conflito" />
+              <Button variant="outline" size="sm">
+                Resolver
+              </Button>
+            </ItemDeSolicitacao>
+          </div>
+          <div className="flex max-w-md flex-col gap-2">
+            <div className="flex justify-between text-sm">
+              <span className="font-medium">Semestre 2026/2</span>
+              <span className="text-ink-muted">Semana 15 de 19</span>
+            </div>
+            <BarraDeProgresso percentual={79} rotulo="Andamento do semestre" />
+          </div>
         </Section>
 
         <Section
