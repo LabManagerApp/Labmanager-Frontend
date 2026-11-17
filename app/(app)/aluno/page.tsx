@@ -1,15 +1,23 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { EmConstrucao } from "@/components/app/em-construcao";
+import { AlunoCelular } from "@/components/aluno/aluno-celular";
+import { AlunoWeb } from "@/components/aluno/aluno-web";
 
 export const metadata: Metadata = { title: "Disponibilidade dos laboratórios" };
 
-export default function Pagina() {
+/** Duas versões da mesma tela: a web (768px ou mais) e a do celular. */
+export default function PaginaDoAluno() {
   return (
-    <EmConstrucao
-      titulo="Disponibilidade dos laboratórios"
-      descricao="Veja quais laboratórios estão livres agora e ao longo da semana."
-      fase={4}
-    />
+    <>
+      <div className="hidden md:block">
+        <AlunoWeb />
+      </div>
+      <div className="md:hidden">
+        <Suspense>
+          <AlunoCelular />
+        </Suspense>
+      </div>
+    </>
   );
 }
