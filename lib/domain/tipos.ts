@@ -34,6 +34,10 @@ export type Laboratorio = {
   local: string;
   projetor: boolean;
   softwares: string[];
+  /** Detalhes que só o laboratório conhece; ficam de fora da tela quando não há. */
+  sala?: string;
+  computadores?: string;
+  observacoes?: string;
   /** Período em que o laboratório fica fechado para manutenção (dias úteis). */
   manutencao?: { inicio: DateKey; fim: DateKey };
 };

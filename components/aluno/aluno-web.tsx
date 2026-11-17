@@ -54,7 +54,7 @@ import {
   useUsuarioDemo,
 } from "@/lib/services";
 
-import { HORARIOS_DA_GRADE, TIPO_DO_EVENTO } from "./horarios";
+import { HORARIOS_DA_GRADE, TIPO_DO_EVENTO } from "@/components/horarios";
 
 /** Quantas semanas a grade deixa voltar e avançar a partir da semana de hoje. */
 const SEMANAS_ATRAS = 2;

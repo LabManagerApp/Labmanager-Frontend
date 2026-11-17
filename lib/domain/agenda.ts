@@ -173,6 +173,9 @@ export type EventoDaAgenda = {
   titulo: string;
   /** Professor ou responsável; "Manutenção" ou "Aguardando aprovação". */
   subtitulo: string;
+  /** Quem reservou ou pediu, com o nome completo; vazio na manutenção. */
+  responsavel?: string;
+  responsavelId?: string;
 };
 
 /**
@@ -197,6 +200,12 @@ export function eventosDoLaboratorio(
           tipo: o.tipo,
           titulo: o.disciplina,
           subtitulo: o.tipo === "manutencao" ? "Manutenção" : o.responsavel,
+          ...(o.tipo === "manutencao"
+            ? {}
+            : {
+                responsavel: o.responsavel,
+                responsavelId: o.reserva.responsavelId,
+              }),
         });
         continue;
       }
@@ -215,6 +224,8 @@ export function eventosDoLaboratorio(
           tipo: "pendente",
           titulo: pendente.disciplina,
           subtitulo: "Aguardando aprovação",
+          responsavel: nomeDoUsuario(dados, pendente.professorId),
+          responsavelId: pendente.professorId,
         });
       }
     }

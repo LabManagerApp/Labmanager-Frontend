@@ -27,6 +27,9 @@ export const LABORATORIOS: Laboratorio[] = [
     local: "Bloco M, 2º andar",
     projetor: true,
     softwares: ["VS Code", "PostgreSQL", "Node.js", "Python", "Git", "Docker"],
+    sala: "sala 204",
+    computadores: "40 · Windows 11 e Linux",
+    observacoes: "Ar-condicionado e quadro branco. Acesso por rampa.",
   },
   {
     id: "lab-04",

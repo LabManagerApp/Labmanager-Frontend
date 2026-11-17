@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 
-import { EmConstrucao } from "@/components/app/em-construcao";
+import { ComPerfil } from "@/components/app/com-perfil";
+import { TelaLaboratorios } from "@/components/laboratorios/tela-laboratorios";
 
 export const metadata: Metadata = { title: "Laboratórios" };
 
-export default function Pagina() {
+export default function PaginaDeLaboratorios() {
   return (
-    <EmConstrucao
-      titulo="Laboratórios"
-      descricao="Os 8 laboratórios de informática, com filtros por capacidade, projetor e software."
-      fase={5}
-    />
+    <ComPerfil>
+      {(perfil) => <TelaLaboratorios podeSolicitar={perfil === "professor"} />}
+    </ComPerfil>
   );
 }

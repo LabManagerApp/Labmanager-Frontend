@@ -152,3 +152,20 @@ export function formatWeekRange(monday: DateKey): string {
     ? `${first.getDate()} a ${last.getDate()} de ${MONTHS_LONG[last.getMonth()]}`
     : `${first.getDate()} de ${MONTHS_LONG[first.getMonth()]} a ${last.getDate()} de ${MONTHS_LONG[last.getMonth()]}`;
 }
+
+/** Soma meses a um ano e mês (1 a 12), passando de ano quando precisa. */
+export function addMonths(
+  year: number,
+  month: number,
+  delta: number,
+): { year: number; month: number } {
+  const date = new Date(year, month - 1 + delta, 1);
+  return { year: date.getFullYear(), month: date.getMonth() + 1 };
+}
+
+/** Quantas semanas a segunda-feira de `to` está depois da de `from` (negativo se antes). */
+export function weeksBetween(from: DateKey, to: DateKey): number {
+  const a = parseDateKey(startOfWeek(from)).getTime();
+  const b = parseDateKey(startOfWeek(to)).getTime();
+  return Math.round((b - a) / (7 * 24 * 3_600_000));
+}
