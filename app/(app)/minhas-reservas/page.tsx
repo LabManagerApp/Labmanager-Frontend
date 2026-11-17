@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 
-import { EmConstrucao } from "@/components/app/em-construcao";
+import { TelaMinhasReservas } from "@/components/minhas-reservas/tela-minhas-reservas";
 
 export const metadata: Metadata = { title: "Minhas reservas" };
 
-export default function Pagina() {
-  return (
-    <EmConstrucao
-      titulo="Minhas reservas"
-      descricao="Suas solicitações e reservas, com cancelamento."
-      fase={8}
-    />
-  );
+export default function PaginaDeMinhasReservas() {
+  return <TelaMinhasReservas />;
 }

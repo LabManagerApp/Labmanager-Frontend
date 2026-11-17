@@ -144,7 +144,11 @@ export function useSolicitacoesDoProfessor(professorId: string) {
     () =>
       solicitacoes
         .filter((s) => s.professorId === professorId)
-        .sort((a, b) => b.enviadaEm.localeCompare(a.enviadaEm)),
+        .sort(
+          (a, b) =>
+            b.enviadaEm.localeCompare(a.enviadaEm) ||
+            Number(b.id.replace(/\D/g, "")) - Number(a.id.replace(/\D/g, "")),
+        ),
     [solicitacoes, professorId],
   );
 }

@@ -5,9 +5,9 @@
 import { formatDayMonth, type DateKey } from "@/lib/date";
 import { buscarLaboratorio } from "@/lib/domain/agenda";
 import {
-  datasFuturas,
   justificativaValida,
   podeCancelarAula,
+  restantesDa,
 } from "@/lib/domain/regras";
 import type {
   Agora,
@@ -97,6 +97,13 @@ function atualizarReservaDa(
       r.solicitacaoId === solicitacaoId ? muda(r) : r,
     ),
   };
+}
+
+function reservaDa(
+  estado: EstadoDemo,
+  solicitacaoId: string,
+): Reserva | undefined {
+  return estado.reservas.find((r) => r.solicitacaoId === solicitacaoId);
 }
 
 function comEvento(s: Solicitacao, evento: EventoHistorico): Solicitacao {
@@ -202,36 +209,59 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
       ) {
         return estado;
       }
-      const comReserva = atualizarReservaDa(estado, s.id, (r) =>
-        r.datasCanceladas.includes(acao.aula)
-          ? r
-          : { ...r, datasCanceladas: [...r.datasCanceladas, acao.aula] },
+      const canceladas = Array.from(
+        new Set([
+          ...(reservaDa(estado, s.id)?.datasCanceladas ?? []),
+          acao.aula,
+        ]),
       );
+      // Cancelou a última aula que ainda ia acontecer: a reserva acaba.
+      const acabou = restantesDa(s, canceladas, acao.agora).length === 0;
+      const comReserva = atualizarReservaDa(estado, s.id, (r) => ({
+        ...r,
+        datasCanceladas: canceladas,
+      }));
       return atualizarSolicitacao(comReserva, s.id, (x) =>
-        comEvento(x, {
-          data: acao.agora.data,
-          texto: `Aula de ${formatDayMonth(acao.aula)} cancelada`,
-          autorId: acao.autorId,
-        }),
+        comEvento(
+          { ...x, status: acabou ? "cancelada" : x.status },
+          {
+            data: acao.agora.data,
+            texto:
+              acabou && s.tipo === "avulsa"
+                ? "Reserva cancelada"
+                : `Aula de ${formatDayMonth(acao.aula)} cancelada`,
+            autorId: acao.autorId,
+          },
+        ),
       );
     }
 
     case "cancelarAulasRestantes": {
       const s = estado.solicitacoes.find((x) => x.id === acao.solicitacaoId);
       if (!s || s.status !== "aprovada") return estado;
-      const restantes = datasFuturas(acao.agora, s.datas, s.horario);
+      const jaCanceladas = reservaDa(estado, s.id)?.datasCanceladas ?? [];
+      const restantes = restantesDa(s, jaCanceladas, acao.agora);
+      // Só cancela o que ainda está dentro do prazo de 24 horas.
+      const aCancelar = restantes.filter((d) =>
+        podeCancelarAula(acao.agora, d, s.horario),
+      );
+      const foraDoPrazo = restantes.filter((d) => !aCancelar.includes(d));
+      if (aCancelar.length === 0) return estado;
       const comReserva = atualizarReservaDa(estado, s.id, (r) => ({
         ...r,
         datasCanceladas: Array.from(
-          new Set([...r.datasCanceladas, ...restantes]),
+          new Set([...r.datasCanceladas, ...aCancelar]),
         ),
       }));
       return atualizarSolicitacao(comReserva, s.id, (x) =>
         comEvento(
-          { ...x, status: "cancelada" },
+          { ...x, status: foraDoPrazo.length === 0 ? "cancelada" : x.status },
           {
             data: acao.agora.data,
-            texto: "Todas as aulas canceladas",
+            texto:
+              foraDoPrazo.length === 0
+                ? "Todas as aulas canceladas"
+                : `Aulas canceladas, menos a de ${foraDoPrazo.map(formatDayMonth).join(", ")} (fora do prazo)`,
             autorId: acao.autorId,
           },
         ),

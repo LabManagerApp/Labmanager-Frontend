@@ -89,7 +89,7 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 
 - **Momento da demonstração.** Tudo acontece na quinta-feira, 12 de novembro de 2026, às 19h00 (`lib/mocks/agora.ts`), nunca na data do computador.
 - **Dados** em `lib/mocks`: os 8 laboratórios, a grade do semestre 2026/2 (3 ago a 9 dez), as reservas avulsas, as solicitações e os usuários de cada perfil, tirados do protótipo.
-- **Regras** em `lib/domain`, funções puras testadas com Jest: ocupação por laboratório, data e horário; status ("Livre até…", "Ocupado", "Manutenção"); conflito de reservas avulsas e de grade; melhor laboratório para uma solicitação; aulas por dia do mês; prazo de 24 horas para cancelar; justificativa mínima para negar.
+- **Regras** em `lib/domain`, funções puras testadas com Jest: ocupação por laboratório, data e horário; status ("Livre até…", "Ocupado", "Manutenção"); conflito de reservas avulsas e de grade; melhor laboratório para uma solicitação; aulas por dia do mês; prazo de 24 horas para cancelar (uma aula, todas as restantes ou uma solicitação pendente; a aula a menos de 24 horas só o administrador cancela); justificativa mínima para negar.
 - **Estado** em `lib/services`: um store com React Context e `useReducer`, gravado no `localStorage` do navegador. As ações são criar solicitação, aprovar, negar, cancelar e restaurar os dados de demonstração.
 - **Serviços.** As telas usam só os hooks de `lib/services` (`useLaboratorios`, `useStatusDosLaboratorios`, `useAcoes`…). Para trocar por uma API real, muda só essa camada.
 
@@ -113,7 +113,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 5 · Laboratórios
 - [x] Fase 6 · Prancheta
 - [x] Fase 7 · Nova reserva
-- [ ] Fase 8 · Minhas reservas
+- [x] Fase 8 · Minhas reservas
 - [ ] Fase 9 · Painel do administrador
 - [ ] Fase 10 · Solicitações
 - [ ] Fase 11 · Relatórios

@@ -4,7 +4,7 @@
 import { parseDateKey, type DateKey } from "@/lib/date";
 
 import { HORARIOS, minutos } from "./horarios";
-import type { Agora, HorarioId } from "./tipos";
+import type { Agora, HorarioId, Solicitacao } from "./tipos";
 
 /** Antecedência mínima para o professor cancelar uma aula, em horas. */
 export const HORAS_PARA_CANCELAR = 24;
@@ -49,4 +49,17 @@ export function datasFuturas(
   horario: HorarioId,
 ): DateKey[] {
   return datas.filter((d) => horasAteAAula(agora, d, horario) > 0);
+}
+
+/** Aulas de uma solicitação que ainda vão acontecer: nem passaram, nem foram canceladas. */
+export function restantesDa(
+  s: Pick<Solicitacao, "datas" | "horario">,
+  canceladas: DateKey[],
+  agora: Agora,
+): DateKey[] {
+  return datasFuturas(
+    agora,
+    s.datas.filter((d) => !canceladas.includes(d)),
+    s.horario,
+  );
 }
