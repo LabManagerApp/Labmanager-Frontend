@@ -1,0 +1,201 @@
+/*
+ * Serviços: a única porta das telas para os dados. Hoje leem e alteram o
+ * estado da demonstração; para usar uma API real, só esta camada muda.
+ */
+"use client";
+
+import * as React from "react";
+
+import type { DateKey } from "@/lib/date";
+import {
+  aulasDoDia,
+  aulasNoMes,
+  eventosDoLaboratorio,
+  nomeDoUsuario,
+  statusDoLaboratorio,
+} from "@/lib/domain/agenda";
+import { horarioAtual } from "@/lib/domain/horarios";
+import { justificativaValida, podeCancelarAula } from "@/lib/domain/regras";
+import type { DadosAgenda, HorarioId } from "@/lib/domain/tipos";
+import { AGORA, SEMESTRE, USUARIO_DEMO } from "@/lib/mocks";
+
+import { proximoIdDeSolicitacao, type NovaSolicitacao } from "./reducer";
+import { useStore } from "./store";
+
+export { DemoStoreProvider } from "./store";
+export type { NovaSolicitacao } from "./reducer";
+
+/** Momento de referência da demonstração (quinta, 12 nov 2026, 19h00). */
+export function useAgora() {
+  return React.useMemo(() => ({ ...AGORA, horario: horarioAtual(AGORA) }), []);
+}
+
+export function useSemestre() {
+  return SEMESTRE;
+}
+
+/** Usuário de demonstração de cada perfil. */
+export function useUsuarioDemo(perfil: keyof typeof USUARIO_DEMO) {
+  const { estado } = useStore();
+  return estado.usuarios.find((u) => u.id === USUARIO_DEMO[perfil])!;
+}
+
+/** Os dados atuais da agenda, para as regras de lib/domain. */
+export function useDadosAgenda(): DadosAgenda {
+  return useStore().estado;
+}
+
+export function useCarregado() {
+  return useStore().carregado;
+}
+
+export function useLaboratorios() {
+  return useStore().estado.laboratorios;
+}
+
+export function useLaboratorio(id: string) {
+  return useStore().estado.laboratorios.find((l) => l.id === id) ?? null;
+}
+
+export function useNomeDoUsuario() {
+  const dados = useDadosAgenda();
+  return React.useCallback((id: string) => nomeDoUsuario(dados, id), [dados]);
+}
+
+/** Status de todos os laboratórios numa data e horário. */
+export function useStatusDosLaboratorios(data: DateKey, horario: HorarioId) {
+  const dados = useDadosAgenda();
+  return React.useMemo(
+    () =>
+      dados.laboratorios.map((lab) => ({
+        lab,
+        status: statusDoLaboratorio(dados, lab.id, data, horario),
+      })),
+    [dados, data, horario],
+  );
+}
+
+export function useEventosDoLaboratorio(labId: string, dias: DateKey[]) {
+  const dados = useDadosAgenda();
+  const chave = dias.join(",");
+  return React.useMemo(
+    () => eventosDoLaboratorio(dados, labId, chave ? chave.split(",") : []),
+    [dados, labId, chave],
+  );
+}
+
+export function useAulasNoMes(labId: string, ano: number, mes: number) {
+  const dados = useDadosAgenda();
+  return React.useMemo(
+    () => aulasNoMes(dados, labId, ano, mes),
+    [dados, labId, ano, mes],
+  );
+}
+
+export function useAulasDoDia(data: DateKey, labIds?: string[]) {
+  const dados = useDadosAgenda();
+  const chave = labIds?.join(",");
+  return React.useMemo(
+    () => aulasDoDia(dados, data, chave ? chave.split(",") : undefined),
+    [dados, data, chave],
+  );
+}
+
+export function useSolicitacoes() {
+  return useStore().estado.solicitacoes;
+}
+
+export function useSolicitacao(id: string) {
+  return useStore().estado.solicitacoes.find((s) => s.id === id) ?? null;
+}
+
+/** Solicitações e reservas de um professor, as mais recentes primeiro. */
+export function useSolicitacoesDoProfessor(professorId: string) {
+  const solicitacoes = useSolicitacoes();
+  return React.useMemo(
+    () =>
+      solicitacoes
+        .filter((s) => s.professorId === professorId)
+        .sort((a, b) => b.enviadaEm.localeCompare(a.enviadaEm)),
+    [solicitacoes, professorId],
+  );
+}
+
+export function useNotificacoesLidas() {
+  return useStore().estado.notificacoesLidas;
+}
+
+/** Ações da demonstração. Lançam erro quando a regra de negócio não deixa. */
+export function useAcoes() {
+  const { estado, dispatch } = useStore();
+  const agora = AGORA;
+
+  return React.useMemo(
+    () => ({
+      criarSolicitacao(solicitacao: NovaSolicitacao): string {
+        const id = proximoIdDeSolicitacao(estado);
+        dispatch({ tipo: "criarSolicitacao", id, solicitacao, agora });
+        return id;
+      },
+      aprovar(solicitacaoId: string, labId: string) {
+        dispatch({
+          tipo: "aprovar",
+          solicitacaoId,
+          labId,
+          agora,
+          autorId: USUARIO_DEMO.admin,
+        });
+      },
+      negar(solicitacaoId: string, justificativa: string) {
+        if (!justificativaValida(justificativa)) {
+          throw new Error("Escreva pelo menos 20 caracteres para negar.");
+        }
+        dispatch({
+          tipo: "negar",
+          solicitacaoId,
+          justificativa,
+          agora,
+          autorId: USUARIO_DEMO.admin,
+        });
+      },
+      cancelarSolicitacao(solicitacaoId: string) {
+        dispatch({
+          tipo: "cancelarSolicitacao",
+          solicitacaoId,
+          agora,
+          autorId: USUARIO_DEMO.professor,
+        });
+      },
+      cancelarAula(solicitacaoId: string, aula: DateKey) {
+        const s = estado.solicitacoes.find((x) => x.id === solicitacaoId);
+        if (s && !podeCancelarAula(agora, aula, s.horario)) {
+          throw new Error(
+            "Faltam menos de 24 horas para esta reserva. Fale com o administrador para cancelar.",
+          );
+        }
+        dispatch({
+          tipo: "cancelarAula",
+          solicitacaoId,
+          aula,
+          agora,
+          autorId: USUARIO_DEMO.professor,
+        });
+      },
+      cancelarAulasRestantes(solicitacaoId: string) {
+        dispatch({
+          tipo: "cancelarAulasRestantes",
+          solicitacaoId,
+          agora,
+          autorId: USUARIO_DEMO.professor,
+        });
+      },
+      marcarNotificacoesLidas() {
+        dispatch({ tipo: "marcarNotificacoesLidas" });
+      },
+      restaurarDemonstracao() {
+        dispatch({ tipo: "restaurar" });
+      },
+    }),
+    [estado, dispatch, agora],
+  );
+}

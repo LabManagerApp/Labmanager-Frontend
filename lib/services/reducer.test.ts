@@ -1,0 +1,203 @@
+import { ocupacao } from "@/lib/domain/agenda";
+import { AGORA } from "@/lib/mocks";
+
+import {
+  carregarEstado,
+  CHAVE_DO_ESTADO,
+  estadoInicial,
+  salvarEstado,
+} from "./estado";
+import { proximoIdDeSolicitacao, reducer, type Acao } from "./reducer";
+
+const admin = "carlos-lima";
+const professora = "marina-duarte";
+
+function aplicar(...acoes: Acao[]) {
+  return acoes.reduce(reducer, estadoInicial());
+}
+
+const solicitacao = (estado: ReturnType<typeof estadoInicial>, id: string) =>
+  estado.solicitacoes.find((s) => s.id === id)!;
+
+describe("aprovar", () => {
+  it("aprova, registra o histórico e ocupa o laboratório nas datas", () => {
+    const estado = aplicar({
+      tipo: "aprovar",
+      solicitacaoId: "r1",
+      labId: "lab-07",
+      agora: AGORA,
+      autorId: admin,
+    });
+    const r1 = solicitacao(estado, "r1");
+    expect(r1.status).toBe("aprovada");
+    expect(r1.labAtribuido).toBe("lab-07");
+    expect(r1.historico[0]).toEqual({
+      data: "2026-11-12",
+      texto: "Aprovada, Lab 07 atribuído",
+      autorId: admin,
+    });
+    expect(ocupacao(estado, "lab-07", "2026-11-16", 4)).toMatchObject({
+      tipo: "grade",
+      disciplina: "Banco de Dados",
+      responsavel: "Prof. Paulo Nogueira",
+    });
+  });
+
+  it("não aprova duas vezes", () => {
+    const uma = aplicar({
+      tipo: "aprovar",
+      solicitacaoId: "r1",
+      labId: "lab-07",
+      agora: AGORA,
+      autorId: admin,
+    });
+    const duas = reducer(uma, {
+      tipo: "aprovar",
+      solicitacaoId: "r1",
+      labId: "lab-01",
+      agora: AGORA,
+      autorId: admin,
+    });
+    expect(duas).toBe(uma);
+  });
+});
+
+describe("negar", () => {
+  it("exige justificativa de 20 caracteres", () => {
+    const inicial = estadoInicial();
+    const curta = reducer(inicial, {
+      tipo: "negar",
+      solicitacaoId: "r2",
+      justificativa: "Sem vaga",
+      agora: AGORA,
+      autorId: admin,
+    });
+    expect(curta).toBe(inicial);
+
+    const ok = reducer(inicial, {
+      tipo: "negar",
+      solicitacaoId: "r2",
+      justificativa: "  Lab 01 ocupado por Estrutura de Dados.  ",
+      agora: AGORA,
+      autorId: admin,
+    });
+    expect(solicitacao(ok, "r2")).toMatchObject({
+      status: "negada",
+      justificativa: "Lab 01 ocupado por Estrutura de Dados.",
+    });
+  });
+});
+
+describe("cancelar", () => {
+  it("cancela uma aula da grade e libera só aquela data", () => {
+    const estado = aplicar({
+      tipo: "cancelarAula",
+      solicitacaoId: "r9",
+      aula: "2026-11-18",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 4)).toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-11-25", 4)).not.toBeNull();
+    expect(solicitacao(estado, "r9").historico[0].texto).toBe(
+      "Aula de 18 nov cancelada",
+    );
+  });
+
+  it("respeita o prazo de 24 horas", () => {
+    const inicial = estadoInicial();
+    const estado = reducer(inicial, {
+      tipo: "cancelarAula",
+      solicitacaoId: "r10",
+      aula: "2026-11-13",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(estado).toBe(inicial);
+  });
+
+  it("cancela as aulas restantes e mantém as que já passaram", () => {
+    const estado = aplicar({
+      tipo: "cancelarAulasRestantes",
+      solicitacaoId: "r9",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(solicitacao(estado, "r9").status).toBe("cancelada");
+    expect(ocupacao(estado, "lab-03", "2026-11-11", 4)).not.toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 4)).toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-12-09", 4)).toBeNull();
+  });
+
+  it("cancela uma solicitação pendente", () => {
+    const estado = aplicar({
+      tipo: "cancelarSolicitacao",
+      solicitacaoId: "r3",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(solicitacao(estado, "r3").status).toBe("cancelada");
+  });
+});
+
+describe("criar solicitação", () => {
+  it("entra como pendente, com o próximo id", () => {
+    const inicial = estadoInicial();
+    const id = proximoIdDeSolicitacao(inicial);
+    expect(id).toBe("r12");
+    const estado = reducer(inicial, {
+      tipo: "criarSolicitacao",
+      id,
+      agora: AGORA,
+      solicitacao: {
+        disciplina: "Interação Humano-Computador",
+        professorId: professora,
+        curso: "Sistemas de Informação · 6º semestre · Noturno",
+        alunos: 34,
+        tipo: "grade",
+        horario: 5,
+        datas: ["2026-12-02", "2026-12-09"],
+        labPreferido: "lab-04",
+        projetor: true,
+        softwares: ["VS Code"],
+      },
+    });
+    expect(solicitacao(estado, "r12")).toMatchObject({
+      status: "pendente",
+      enviadaEm: "2026-11-12",
+      historico: [{ texto: "Solicitação enviada", autorId: professora }],
+    });
+  });
+});
+
+describe("restaurar e persistir", () => {
+  it("restaurar volta aos dados de demonstração", () => {
+    const mexido = aplicar({
+      tipo: "aprovar",
+      solicitacaoId: "r1",
+      labId: "lab-07",
+      agora: AGORA,
+      autorId: admin,
+    });
+    expect(reducer(mexido, { tipo: "restaurar" })).toEqual(estadoInicial());
+  });
+
+  it("salva e carrega do armazenamento", () => {
+    const memoria = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => memoria.get(k) ?? null,
+      setItem: (k: string, v: string) => void memoria.set(k, v),
+    };
+    const estado = aplicar({ tipo: "marcarNotificacoesLidas" });
+    salvarEstado(storage, estado);
+    expect(carregarEstado(storage)).toEqual(estado);
+  });
+
+  it("ignora estado corrompido ou de outra versão", () => {
+    const storage = (valor: string) => ({ getItem: () => valor });
+    expect(carregarEstado(storage("{quebrado"))).toBeNull();
+    expect(carregarEstado(storage(JSON.stringify({ versao: 99 })))).toBeNull();
+    expect(carregarEstado(undefined)).toBeNull();
+    expect(CHAVE_DO_ESTADO).toBe("labmanager:demo");
+  });
+});

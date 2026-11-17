@@ -121,3 +121,14 @@ export function monthOf(key: DateKey): number {
 export function dayOf(key: DateKey): number {
   return parseDateKey(key).getDate();
 }
+
+/** "13 nov" */
+export function formatDayMonth(key: DateKey): string {
+  const date = parseDateKey(key);
+  return `${String(date.getDate()).padStart(2, "0")} ${MONTHS_SHORT[date.getMonth()]}`;
+}
+
+/** "sexta, 13 nov" */
+export function formatWeekdayDate(key: DateKey): string {
+  return `${WEEKDAYS_LONG[weekdayIndex(key)]}, ${formatDayMonth(key)}`;
+}

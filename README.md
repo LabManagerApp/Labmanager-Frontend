@@ -69,6 +69,14 @@ A página `/design-system` reúne os tokens e os componentes base, para conferir
 - **Componentes do sistema** em `components/`: StatusBadge, Kpi e StatTile, LabCard, SegmentedControl, MonthCalendar, WeekGrid, Legend e Logo.
 - **Datas** são trafegadas como `AAAA-MM-DD` e formatadas em pt-BR por `lib/date.ts`, sem depender do fuso do navegador.
 
+## Dados simulados e regras de negócio
+
+- **Momento da demonstração.** Tudo acontece na quinta-feira, 12 de novembro de 2026, às 19h00 (`lib/mocks/agora.ts`), nunca na data do computador.
+- **Dados** em `lib/mocks`: os 8 laboratórios, a grade do semestre 2026/2 (3 ago a 9 dez), as reservas avulsas, as solicitações e os usuários de cada perfil, tirados do protótipo.
+- **Regras** em `lib/domain`, funções puras testadas com Jest: ocupação por laboratório, data e horário; status ("Livre até…", "Ocupado", "Manutenção"); conflito de reservas avulsas e de grade; melhor laboratório para uma solicitação; aulas por dia do mês; prazo de 24 horas para cancelar; justificativa mínima para negar.
+- **Estado** em `lib/services`: um store com React Context e `useReducer`, gravado no `localStorage` do navegador. As ações são criar solicitação, aprovar, negar, cancelar e restaurar os dados de demonstração.
+- **Serviços.** As telas usam só os hooks de `lib/services` (`useLaboratorios`, `useStatusDosLaboratorios`, `useAcoes`…). Para trocar por uma API real, muda só essa camada.
+
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
@@ -83,7 +91,7 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 
 - [x] Fase 0 · Setup do projeto
 - [x] Fase 1 · Design system
-- [ ] Fase 2 · Domínio e dados simulados
+- [x] Fase 2 · Domínio e dados simulados
 - [ ] Fase 3 · Layout, navegação e login
 - [ ] Fase 4 · Aluno
 - [ ] Fase 5 · Laboratórios
