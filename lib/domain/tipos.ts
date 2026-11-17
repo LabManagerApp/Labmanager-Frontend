@@ -92,6 +92,12 @@ export type Solicitacao = {
   historico: EventoHistorico[];
 };
 
+/** O que o professor preenche ao pedir um laboratório. */
+export type NovaSolicitacao = Omit<
+  Solicitacao,
+  "id" | "status" | "historico" | "enviadaEm" | "labAtribuido" | "justificativa"
+>;
+
 /** Tudo o que as regras precisam para responder sobre a agenda. */
 export type DadosAgenda = {
   laboratorios: Laboratorio[];

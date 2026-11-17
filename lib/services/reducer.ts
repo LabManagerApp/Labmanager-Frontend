@@ -11,6 +11,7 @@ import {
 } from "@/lib/domain/regras";
 import type {
   Agora,
+  NovaSolicitacao,
   EventoHistorico,
   Perfil,
   Reserva,
@@ -19,10 +20,7 @@ import type {
 
 import { estadoInicial, type EstadoDemo } from "./estado";
 
-export type NovaSolicitacao = Omit<
-  Solicitacao,
-  "id" | "status" | "historico" | "enviadaEm" | "labAtribuido" | "justificativa"
->;
+export type { NovaSolicitacao };
 
 export type Acao =
   | { tipo: "carregar"; estado: EstadoDemo }
