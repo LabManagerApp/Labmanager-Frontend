@@ -14,10 +14,17 @@ import {
   nomeDoUsuario,
   statusDoLaboratorio,
 } from "@/lib/domain/agenda";
+import { diasLetivos } from "@/lib/domain/disponibilidade";
 import { horarioAtual } from "@/lib/domain/horarios";
 import { justificativaValida, podeCancelarAula } from "@/lib/domain/regras";
 import type { DadosAgenda, HorarioId, Perfil } from "@/lib/domain/tipos";
-import { AGORA, NOTIFICACOES, SEMESTRE, USUARIO_DEMO } from "@/lib/mocks";
+import {
+  AGORA,
+  AVISOS_DO_ALUNO,
+  NOTIFICACOES,
+  SEMESTRE,
+  USUARIO_DEMO,
+} from "@/lib/mocks";
 
 import { proximoIdDeSolicitacao, type NovaSolicitacao } from "./reducer";
 import { useStore } from "./store";
@@ -75,13 +82,34 @@ export function useStatusDosLaboratorios(data: DateKey, horario: HorarioId) {
   );
 }
 
-export function useEventosDoLaboratorio(labId: string, dias: DateKey[]) {
+export function useEventosDoLaboratorio(
+  labId: string,
+  dias: DateKey[],
+  opcoes?: { pendentes?: boolean },
+) {
   const dados = useDadosAgenda();
   const chave = dias.join(",");
+  const pendentes = opcoes?.pendentes ?? true;
   return React.useMemo(
-    () => eventosDoLaboratorio(dados, labId, chave ? chave.split(",") : []),
-    [dados, labId, chave],
+    () =>
+      eventosDoLaboratorio(dados, labId, chave ? chave.split(",") : [], {
+        pendentes,
+      }),
+    [dados, labId, chave, pendentes],
   );
+}
+
+/** Dias com aula entre duas datas, sem fins de semana, feriados e recessos. */
+export function useDiasLetivos(inicio: DateKey, fim: DateKey) {
+  const { feriados } = useDadosAgenda();
+  return React.useMemo(
+    () => diasLetivos({ feriados }, inicio, fim),
+    [feriados, inicio, fim],
+  );
+}
+
+export function useAvisosDoAluno() {
+  return AVISOS_DO_ALUNO;
 }
 
 export function useAulasNoMes(labId: string, ano: number, mes: number) {
