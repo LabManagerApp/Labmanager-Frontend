@@ -1,5 +1,7 @@
 import {
   addDays,
+  addMonths,
+  weeksBetween,
   buildMonthGrid,
   formatWeekRange,
   startOfWeek,
@@ -84,5 +86,21 @@ describe("semana", () => {
     expect(formatWeekRange("2026-11-30")).toBe(
       "30 de novembro a 4 de dezembro",
     );
+  });
+});
+
+describe("meses e semanas", () => {
+  it("soma meses atravessando o ano", () => {
+    expect(addMonths(2026, 11, 1)).toEqual({ year: 2026, month: 12 });
+    expect(addMonths(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
+    expect(addMonths(2026, 11, -1)).toEqual({ year: 2026, month: 10 });
+    expect(addMonths(2026, 1, -1)).toEqual({ year: 2025, month: 12 });
+  });
+
+  it("conta semanas entre duas datas", () => {
+    expect(weeksBetween("2026-11-12", "2026-11-13")).toBe(0);
+    expect(weeksBetween("2026-11-12", "2026-11-18")).toBe(1);
+    expect(weeksBetween("2026-11-12", "2026-11-02")).toBe(-1);
+    expect(weeksBetween("2026-11-12", "2026-11-29")).toBe(2);
   });
 });
