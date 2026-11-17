@@ -57,6 +57,8 @@
   --chart-3: var(--warning);
   --chart-4: var(--danger);
   --chart-5: var(--ink-muted);
+  /* Azul intermediário das barras de ocupação média (entre brand e brand-soft). */
+  --chart-mid: #4f7cc4;
 }
 
 @theme inline {
