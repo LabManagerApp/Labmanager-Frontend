@@ -1,0 +1,280 @@
+import { datasDaGrade } from "@/lib/domain/conflito";
+import type { Solicitacao } from "@/lib/domain/tipos";
+
+import { FERIADOS, SEMESTRE } from "./calendario";
+
+/*
+ * Solicitações do protótipo. r1 a r8 são a fila do administrador
+ * (Solicitacoes.dc.html); r9 a r11 completam as reservas da Profa. Marina
+ * Duarte (MinhasReservas.dc.html). r3, r5 e r8 aparecem nas duas telas.
+ */
+export function solicitacoesIniciais(): Solicitacao[] {
+  const semestre = (dia: number) =>
+    datasDaGrade({ feriados: FERIADOS }, dia, SEMESTRE.inicio, SEMESTRE.fim);
+
+  return [
+    {
+      id: "r1",
+      disciplina: "Banco de Dados",
+      professorId: "paulo-nogueira",
+      curso: "Sistemas de Informação · 5º sem.",
+      alunos: 42,
+      tipo: "grade",
+      horario: 4,
+      datas: ["2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"],
+      projetor: true,
+      softwares: ["PostgreSQL"],
+      enviadaEm: "2026-11-10",
+      status: "pendente",
+      historico: [
+        {
+          data: "2026-11-10",
+          texto: "Solicitação enviada",
+          autorId: "paulo-nogueira",
+        },
+      ],
+    },
+    {
+      id: "r2",
+      disciplina: "Governança de TI",
+      professorId: "helena-costa",
+      curso: "Sistemas de Informação · 6º sem.",
+      alunos: 30,
+      tipo: "avulsa",
+      horario: 4,
+      datas: ["2026-11-19"],
+      labPreferido: "lab-01",
+      projetor: true,
+      softwares: [],
+      enviadaEm: "2026-11-11",
+      status: "pendente",
+      historico: [
+        {
+          data: "2026-11-11",
+          texto: "Solicitação enviada",
+          autorId: "helena-costa",
+        },
+      ],
+    },
+    {
+      id: "r3",
+      disciplina: "Minicurso de Python",
+      professorId: "marina-duarte",
+      curso: "Extensão",
+      alunos: 25,
+      tipo: "avulsa",
+      horario: 4,
+      datas: ["2026-11-27"],
+      labPreferido: "lab-03",
+      projetor: false,
+      softwares: ["Python"],
+      enviadaEm: "2026-11-11",
+      status: "pendente",
+      historico: [
+        {
+          data: "2026-11-11",
+          texto: "Solicitação enviada",
+          autorId: "marina-duarte",
+        },
+      ],
+    },
+    {
+      id: "r4",
+      disciplina: "Segurança de Redes",
+      professorId: "andre-pires",
+      curso: "Ciência da Computação · 7º sem.",
+      alunos: 30,
+      tipo: "grade",
+      horario: 5,
+      datas: ["2026-11-17", "2026-11-24", "2026-12-01", "2026-12-08"],
+      labPreferido: "lab-05",
+      projetor: false,
+      softwares: ["Packet Tracer"],
+      enviadaEm: "2026-11-11",
+      status: "pendente",
+      historico: [
+        {
+          data: "2026-11-11",
+          texto: "Solicitação enviada",
+          autorId: "andre-pires",
+        },
+      ],
+    },
+    {
+      id: "r5",
+      disciplina: "Oficina de Git",
+      professorId: "marina-duarte",
+      curso: "Extensão",
+      alunos: 20,
+      tipo: "avulsa",
+      horario: 3,
+      datas: ["2026-11-23"],
+      projetor: false,
+      softwares: ["Git"],
+      enviadaEm: "2026-11-12",
+      status: "pendente",
+      historico: [
+        {
+          data: "2026-11-12",
+          texto: "Solicitação enviada",
+          autorId: "marina-duarte",
+        },
+      ],
+    },
+    {
+      id: "r6",
+      disciplina: "Modelagem de Negócios",
+      professorId: "helena-costa",
+      curso: "Sistemas de Informação · 5º sem.",
+      alunos: 36,
+      tipo: "avulsa",
+      horario: 4,
+      datas: ["2026-11-25"],
+      projetor: true,
+      softwares: [],
+      enviadaEm: "2026-11-12",
+      status: "pendente",
+      historico: [
+        {
+          data: "2026-11-12",
+          texto: "Solicitação enviada",
+          autorId: "helena-costa",
+        },
+      ],
+    },
+    {
+      id: "r7",
+      disciplina: "Desenvolvimento Mobile",
+      professorId: "marina-duarte",
+      curso: "Sistemas de Informação · 6º sem.",
+      alunos: 28,
+      tipo: "grade",
+      horario: 5,
+      datas: semestre(3),
+      labPreferido: "lab-02",
+      projetor: false,
+      softwares: ["VS Code"],
+      enviadaEm: "2026-07-28",
+      status: "aprovada",
+      labAtribuido: "lab-02",
+      historico: [
+        {
+          data: "2026-07-30",
+          texto: "Aprovada, Lab 02 atribuído",
+          autorId: "carlos-lima",
+        },
+        {
+          data: "2026-07-28",
+          texto: "Solicitação enviada",
+          autorId: "marina-duarte",
+        },
+      ],
+    },
+    {
+      id: "r8",
+      disciplina: "Eng. de Software (reposição)",
+      professorId: "marina-duarte",
+      curso: "Sistemas de Informação · 5º sem.",
+      alunos: 38,
+      tipo: "avulsa",
+      horario: 5,
+      datas: ["2026-11-17"],
+      labPreferido: "lab-05",
+      projetor: true,
+      softwares: [],
+      enviadaEm: "2026-11-09",
+      status: "negada",
+      justificativa:
+        "Lab 05 ocupado por Redes de Computadores nesse horário. O Lab 07 está livre.",
+      historico: [
+        { data: "2026-11-11", texto: "Negada", autorId: "carlos-lima" },
+        {
+          data: "2026-11-09",
+          texto: "Solicitação enviada",
+          autorId: "marina-duarte",
+        },
+      ],
+    },
+    {
+      id: "r9",
+      disciplina: "Engenharia de Software",
+      professorId: "marina-duarte",
+      curso: "Sistemas de Informação",
+      alunos: 38,
+      tipo: "grade",
+      horario: 4,
+      datas: semestre(2),
+      projetor: true,
+      softwares: ["VS Code"],
+      enviadaEm: "2026-07-28",
+      status: "aprovada",
+      labAtribuido: "lab-03",
+      historico: [
+        {
+          data: "2026-07-30",
+          texto: "Aprovada, Lab 03 atribuído",
+          autorId: "carlos-lima",
+        },
+        {
+          data: "2026-07-28",
+          texto: "Solicitação enviada",
+          autorId: "marina-duarte",
+        },
+      ],
+    },
+    {
+      id: "r10",
+      disciplina: "Oficina de Git",
+      professorId: "marina-duarte",
+      curso: "Extensão",
+      alunos: 20,
+      tipo: "avulsa",
+      horario: 4,
+      datas: ["2026-11-13"],
+      projetor: false,
+      softwares: ["Git"],
+      enviadaEm: "2026-11-10",
+      status: "aprovada",
+      labAtribuido: "lab-02",
+      historico: [
+        {
+          data: "2026-11-11",
+          texto: "Aprovada, Lab 02 atribuído",
+          autorId: "carlos-lima",
+        },
+        {
+          data: "2026-11-10",
+          texto: "Solicitação enviada",
+          autorId: "marina-duarte",
+        },
+      ],
+    },
+    {
+      id: "r11",
+      disciplina: "Banca de TCC",
+      professorId: "marina-duarte",
+      curso: "Sistemas de Informação",
+      alunos: 12,
+      tipo: "avulsa",
+      horario: 4,
+      datas: ["2026-11-05"],
+      projetor: false,
+      softwares: [],
+      enviadaEm: "2026-10-27",
+      status: "cancelada",
+      labAtribuido: "lab-08",
+      historico: [
+        {
+          data: "2026-11-03",
+          texto: "Cancelada por você",
+          autorId: "marina-duarte",
+        },
+        {
+          data: "2026-10-28",
+          texto: "Aprovada, Lab 08 atribuído",
+          autorId: "carlos-lima",
+        },
+      ],
+    },
+  ];
+}
