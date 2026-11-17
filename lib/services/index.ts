@@ -24,6 +24,8 @@ import {
   AVISOS_DO_ALUNO,
   INDICADORES,
   NOTIFICACOES,
+  PERIODOS_DE_RELATORIO,
+  RELATORIOS,
   SEMESTRE,
   USUARIO_DEMO,
 } from "@/lib/mocks";
@@ -123,6 +125,11 @@ export function useDiasComAula(ano: number, mes: number, labIds: string[]) {
     () => diasComAulaNoMes(dados, chave ? chave.split(",") : [], ano, mes),
     [dados, chave, ano, mes],
   );
+}
+
+/** Os relatórios de uso de cada período. */
+export function useRelatorios() {
+  return { periodos: PERIODOS_DE_RELATORIO, relatorios: RELATORIOS };
 }
 
 export function useAvisosDoAluno() {
