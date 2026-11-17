@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Plus, Search } from "lucide-react";
 
 import { Campo, InputComIcone } from "@/components/campo";
+import { ChipToggle } from "@/components/chip-toggle";
 import { LabCard } from "@/components/lab-card";
+import { Passos } from "@/components/passos";
 import { Logo } from "@/components/logo";
 import { MonthCalendar } from "@/components/month-calendar";
 import { Kpi, StatTile } from "@/components/stat";
@@ -60,6 +62,7 @@ const SECTIONS = [
   { id: "status", label: "Status" },
   { id: "indicadores", label: "Indicadores" },
   { id: "campos", label: "Campos" },
+  { id: "etapas", label: "Etapas" },
   { id: "tabela", label: "Tabela" },
   { id: "alertas", label: "Alertas" },
   { id: "abas", label: "Abas e segmentado" },
@@ -428,6 +431,45 @@ export default function DesignSystemPage() {
               />
             </Campo>
           </div>
+        </Section>
+
+        <Section
+          id="etapas"
+          title="Etapas e etiquetas alternáveis"
+          description="Etapas guiam um formulário longo. Etiquetas alternáveis escolhem vários itens; o estado vai em aria-pressed, não só na cor."
+        >
+          <Group title="Etapas (Nova reserva)">
+            <div className="flex flex-col gap-4">
+              <Passos
+                etapas={["Dados da reserva", "Revisão", "Enviada"]}
+                atual={0}
+              />
+              <Passos
+                etapas={["Dados da reserva", "Revisão", "Enviada"]}
+                atual={1}
+              />
+              <Passos
+                etapas={["Dados da reserva", "Revisão", "Enviada"]}
+                atual={2}
+              />
+            </div>
+          </Group>
+          <Group title="Softwares necessários">
+            <ul className="flex flex-wrap gap-2">
+              {[
+                ["VS Code", true],
+                ["PostgreSQL", false],
+                ["Python", true],
+                ["Docker", false],
+              ].map(([nome, ativo]) => (
+                <li key={String(nome)}>
+                  <ChipToggle ativo={ativo as boolean}>
+                    {nome as string}
+                  </ChipToggle>
+                </li>
+              ))}
+            </ul>
+          </Group>
         </Section>
 
         <Section
