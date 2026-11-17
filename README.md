@@ -102,6 +102,40 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 - **PDF.** O botão PDF só mostra um aviso: a exportação em PDF não existe nesta versão de demonstração.
 - **Números fixos.** Os números dos relatórios vêm de `lib/mocks/relatorios.ts`, copiados do protótipo, porque são resumos do semestre que não dá para calcular com os poucos dados de exemplo da agenda.
 
+## API (somente leitura)
+
+As API Routes em `app/api` servem os mesmos dados de demonstração das telas, no padrão REST, só com `GET`. Não há autenticação nem escrita: qualquer outro método responde 405. Os dados são sempre os iniciais (quinta, 12 nov 2026, 19h00), sem o que foi feito no navegador.
+
+| Endpoint                            | O que devolve                                                              | Parâmetros opcionais                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GET /api/laboratorios`             | Os 8 laboratórios, cada um com `statusAgora`                               | `bloco`, `projetor` (`true` ou `false`), `capacidadeMinima`, `situacao` (`livre` ou `ocupado`)      |
+| `GET /api/laboratorios/[id]`        | Um laboratório, ou 404                                                     |                                                                                                     |
+| `GET /api/laboratorios/[id]/agenda` | Aulas e manutenção do laboratório nos dias com aula, sem pedidos pendentes | `inicio` e `fim` (`AAAA-MM-DD`, até 62 dias); sem eles, a semana de 9 a 13 nov                      |
+| `GET /api/solicitacoes`             | As solicitações de reserva                                                 | `status` (`pendente`, `aprovada`, `negada`, `cancelada`), `tipo` (`grade`, `avulsa`), `professorId` |
+| `GET /api/reservas`                 | As reservas confirmadas                                                    | `labId`, `data` (`AAAA-MM-DD`), `status` (`ativa`, `cancelada`)                                     |
+
+Toda resposta de sucesso é `{ "dados": …, "total": … }`; os erros são `{ "erro": "mensagem" }` com status 400 (parâmetro inválido) ou 404.
+
+```bash
+curl "http://localhost:3000/api/laboratorios?situacao=livre&projetor=true"
+curl "http://localhost:3000/api/laboratorios/lab-03/agenda?inicio=2026-11-18&fim=2026-11-18"
+curl "http://localhost:3000/api/solicitacoes?status=pendente&tipo=grade"
+```
+
+As rotas leem os dados por `lib/services/servidor.ts`, o mesmo ponto de troca para uma API real.
+
+## Modelo de dados (Prisma)
+
+`prisma/schema.prisma` descreve as quatro entidades para PostgreSQL: **Laboratório**, **Usuário**, **Solicitação de Reserva** e **Reserva**, com seus relacionamentos e enumerações. É só documentação nesta entrega: o Prisma não está instalado, nenhuma tela ou API usa o modelo e não há conexão com banco.
+
+Para conferir o arquivo sem instalar nada (a validação não abre conexão):
+
+```bash
+DATABASE_URL="postgresql://localhost:5432/labmanager" npx prisma@6 validate
+```
+
+O arquivo usa a sintaxe do Prisma 6 (com `url` no `datasource`). A partir do Prisma 7 a `url` vai para o `prisma.config.ts`.
+
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
@@ -126,5 +160,5 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 9 · Painel do administrador
 - [x] Fase 10 · Solicitações
 - [x] Fase 11 · Relatórios
-- [ ] Fase 12 · API Routes e schema Prisma
+- [x] Fase 12 · API Routes e schema Prisma
 - [ ] Fase 13 · Acabamento
