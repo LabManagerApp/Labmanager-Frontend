@@ -15,6 +15,7 @@ export { FERIADOS, SEMESTRE } from "./calendario";
 export { USUARIO_DEMO } from "./usuarios";
 export { AVISOS_DO_ALUNO, type Aviso } from "./avisos";
 export { INDICADORES } from "./indicadores";
+export { PERIODOS_DE_RELATORIO, RELATORIOS } from "./relatorios";
 export { NOTIFICACOES, type Notificacao } from "./notificacoes";
 
 /** Uma cópia nova dos dados iniciais (pode ser alterada à vontade). */
