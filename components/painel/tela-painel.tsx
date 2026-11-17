@@ -16,7 +16,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   addMonths,
   dayOf,
@@ -239,6 +239,8 @@ export function TelaPainel() {
                   </TabsTrigger>
                 ))}
             </TabsList>
+            {/* O painel abaixo é filtrado pelo bloco; este conteúdo vazio dá destino ao aria-controls da aba. */}
+            <TabsContent value={bloco} className="hidden" />
           </Tabs>
 
           <div className="flex items-center justify-between gap-2">

@@ -1,7 +1,7 @@
 /*
  * Serviços do servidor: o que as API Routes leem. Funções puras sobre os
- * dados de demonstração, sem o estado do navegador. Para usar um banco de
- * verdade, só este módulo e o lib/services/index.ts mudam.
+ * dados de demonstração, sem o estado do navegador. Para usar uma API real,
+ * só este módulo e o lib/services/index.ts mudam.
  */
 import { addDays, parseDateKey, type DateKey, toDateKey } from "@/lib/date";
 import {

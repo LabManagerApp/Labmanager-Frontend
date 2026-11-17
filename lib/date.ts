@@ -96,6 +96,12 @@ export function formatShortDate(key: DateKey): string {
   return `${WEEKDAYS_SHORT[weekdayIndex(key)]}, ${day} ${MONTHS_SHORT[date.getMonth()]}`;
 }
 
+/** "Qui, 5 nov": a data como o texto visível do botão do dia, sem zero à esquerda. */
+export function formatDayLabel(key: DateKey): string {
+  const date = parseDateKey(key);
+  return `${WEEKDAYS_SHORT[weekdayIndex(key)]}, ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
+}
+
 /** "Novembro de 2026". `month` vai de 1 a 12. */
 export function formatMonthYear(year: number, month: number): string {
   const name = MONTHS_LONG[month - 1];
