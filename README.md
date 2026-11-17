@@ -6,17 +6,16 @@ Esta versão é uma **apresentação do front-end**. Todos os dados são simulad
 
 ## Stack
 
-| Camada          | Tecnologia                                                   |
-| --------------- | ------------------------------------------------------------ |
-| Framework       | Next.js 16 (App Router) com TypeScript                       |
-| Runtime         | Node.js 22 LTS                                               |
-| Interface       | Tailwind CSS 4, shadcn/ui (base Radix) e ícones lucide-react |
-| Fonte           | Outfit, carregada com `next/font`                            |
-| API simulada    | Next.js API Routes (REST, somente leitura)                   |
-| Modelo de dados | Prisma, só o `schema.prisma` para PostgreSQL, sem conexão    |
-| Testes          | Jest, para as regras de negócio                              |
-| Qualidade       | ESLint, Prettier, commitlint e husky                         |
-| Pacotes         | npm                                                          |
+| Camada       | Tecnologia                                                   |
+| ------------ | ------------------------------------------------------------ |
+| Framework    | Next.js 16 (App Router) com TypeScript                       |
+| Runtime      | Node.js 22 LTS                                               |
+| Interface    | Tailwind CSS 4, shadcn/ui (base Radix) e ícones lucide-react |
+| Fonte        | Outfit, carregada com `next/font`                            |
+| API simulada | Next.js API Routes (REST, somente leitura)                   |
+| Testes       | Jest, para as regras de negócio                              |
+| Qualidade    | ESLint, Prettier, commitlint e husky                         |
+| Pacotes      | npm                                                          |
 
 ## Como rodar
 
@@ -55,7 +54,6 @@ components/       componentes React (ui/ do shadcn e componentes do sistema)
 lib/mocks/        dados de exemplo
 lib/domain/       regras de negócio puras, testadas com Jest
 lib/services/     funções que as telas usam para ler e alterar dados
-prisma/           schema.prisma (documentação, sem conexão)
 ```
 
 As telas acessam dados só por `lib/services`. Trocar os dados simulados por uma API real mexe apenas nessa camada.
@@ -124,18 +122,6 @@ curl "http://localhost:3000/api/solicitacoes?status=pendente&tipo=grade"
 
 As rotas leem os dados por `lib/services/servidor.ts`, o mesmo ponto de troca para uma API real.
 
-## Modelo de dados (Prisma)
-
-`prisma/schema.prisma` descreve as quatro entidades para PostgreSQL: **Laboratório**, **Usuário**, **Solicitação de Reserva** e **Reserva**, com seus relacionamentos e enumerações. É só documentação nesta entrega: o Prisma não está instalado, nenhuma tela ou API usa o modelo e não há conexão com banco.
-
-Para conferir o arquivo sem instalar nada (a validação não abre conexão):
-
-```bash
-DATABASE_URL="postgresql://localhost:5432/labmanager" npx prisma@6 validate
-```
-
-O arquivo usa a sintaxe do Prisma 6 (com `url` no `datasource`). A partir do Prisma 7 a `url` vai para o `prisma.config.ts`.
-
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
@@ -160,5 +146,5 @@ O protótipo navegável exportado do Claude Design (tokens, guias do design syst
 - [x] Fase 9 · Painel do administrador
 - [x] Fase 10 · Solicitações
 - [x] Fase 11 · Relatórios
-- [x] Fase 12 · API Routes e schema Prisma
+- [x] Fase 12 · API Routes
 - [ ] Fase 13 · Acabamento
