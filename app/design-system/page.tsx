@@ -563,7 +563,7 @@ export default function DesignSystemPage() {
             <ItemDeSolicitacao
               iniciais="PN"
               titulo="Banco de Dados · 42 alunos"
-              detalhe="Prof. Paulo Nogueira · Grade · Segundas, 19h00–20h40"
+              detalhe="Prof. Paulo Nogueira · Grade · Segundas, 18h45–20h25"
             >
               <Button size="sm">Aprovar</Button>
               <Button variant="outline" size="sm">
@@ -573,7 +573,7 @@ export default function DesignSystemPage() {
             <ItemDeSolicitacao
               iniciais="HC"
               titulo="Governança de TI · 30 alunos"
-              detalhe="Profa. Helena Costa · Avulsa · Qui, 19 nov · 19h00–20h40"
+              detalhe="Profa. Helena Costa · Avulsa · Qui, 19 nov · 18h45–20h25"
             >
               <StatusBadge status="conflito" />
               <Button variant="outline" size="sm">
@@ -599,7 +599,7 @@ export default function DesignSystemPage() {
             <Alert variant="danger" role="note">
               <AlertTitle>Conflito em 2 de 4 datas</AlertTitle>
               <AlertDescription>
-                O Lab 03 já está reservado em 18 e 25 nov, das 20h50 às 22h30
+                O Lab 03 já está reservado em 18 e 25 nov, das 20h35 às 22h15
                 (Semana de Tecnologia). Troque de laboratório ou ajuste o
                 horário.
               </AlertDescription>
@@ -614,7 +614,7 @@ export default function DesignSystemPage() {
             <Alert variant="success" role="note">
               <AlertTitle>Nenhum conflito</AlertTitle>
               <AlertDescription>
-                O Lab 07 está livre nas 4 datas, das 20h50 às 22h30.
+                O Lab 07 está livre nas 4 datas, das 20h35 às 22h15.
               </AlertDescription>
             </Alert>
             <Alert variant="info" role="note">
@@ -709,7 +709,7 @@ export default function DesignSystemPage() {
                 location="Bloco M, 3º andar"
                 hasProjector={false}
                 software={["Packet Tracer", "Wireshark"]}
-                availability={{ state: "livre", detail: "Livre até 20h50" }}
+                availability={{ state: "livre", detail: "Livre até 20h35" }}
                 href="#labcard"
                 actions={
                   <>
@@ -732,7 +732,7 @@ export default function DesignSystemPage() {
                 availability={{
                   state: "ocupado",
                   detail:
-                    "Estrutura de Dados · Prof. Paulo Nogueira · até 20h40",
+                    "Estrutura de Dados · Prof. Paulo Nogueira · até 20h25",
                 }}
                 href="#labcard"
                 actions={

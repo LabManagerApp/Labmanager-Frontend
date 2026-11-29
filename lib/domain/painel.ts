@@ -67,7 +67,7 @@ export function analisarPendente(
 ): AnaliseDaPendente {
   const pedido = {
     datas: s.datas,
-    horario: s.horario,
+    horarios: s.horarios,
     alunos: s.alunos,
     projetor: s.projetor,
     softwares: s.softwares,

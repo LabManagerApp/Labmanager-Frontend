@@ -17,6 +17,6 @@ export const AVISOS_DO_ALUNO: Aviso[] = [
     id: "semana-de-tecnologia",
     tipo: "info",
     titulo: "Semana de Tecnologia",
-    texto: "O Lab 03 recebe o evento em 18 e 25 nov, das 20h50 às 22h30.",
+    texto: "O Lab 03 recebe o evento em 18 e 25 nov, das 20h35 às 22h15.",
   },
 ];

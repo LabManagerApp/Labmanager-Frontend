@@ -94,8 +94,8 @@ it("lista os softwares sem repetir, na ordem dos laboratórios", () => {
 describe("resumo Agora", () => {
   it("livre", () => {
     expect(
-      resumoAgora({ estado: "livre", detalhe: "Livre até 20h50" }),
-    ).toEqual({ valor: "Livre", complemento: "até 20h50" });
+      resumoAgora({ estado: "livre", detalhe: "Livre até 20h35" }),
+    ).toEqual({ valor: "Livre", complemento: "até 20h35" });
     expect(
       resumoAgora({ estado: "livre", detalhe: "Livre o resto do dia" })
         .complemento,
@@ -106,7 +106,7 @@ describe("resumo Agora", () => {
     expect(
       resumoAgora({
         estado: "ocupado",
-        detalhe: "Algoritmos · Profa. Helena Costa · até 20h40",
+        detalhe: "Algoritmos · Profa. Helena Costa · até 20h25",
       }).valor,
     ).toBe("Ocupado");
     expect(

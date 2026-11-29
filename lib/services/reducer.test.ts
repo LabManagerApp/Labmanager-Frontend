@@ -141,7 +141,7 @@ describe("cancelar", () => {
   });
 
   it("cancelar todas deixa de fora a aula que está a menos de 24 horas", () => {
-    // r7: quintas às 20h50; a de hoje (12 nov) começa daqui a 1h50.
+    // r7: quintas às 20h35; a de hoje (12 nov) começa daqui a 1h35.
     const estado = aplicar({
       tipo: "cancelarAulasRestantes",
       solicitacaoId: "r7",
@@ -206,7 +206,7 @@ describe("criar solicitação", () => {
         curso: "Sistemas de Informação · 6º semestre · Noturno",
         alunos: 34,
         tipo: "grade",
-        horario: 5,
+        horarios: [5],
         datas: ["2026-12-02", "2026-12-09"],
         labPreferido: "lab-04",
         projetor: true,
@@ -253,5 +253,75 @@ describe("restaurar e persistir", () => {
     expect(carregarEstado(storage(JSON.stringify({ versao: 1 })))).toBeNull();
     expect(carregarEstado(undefined)).toBeNull();
     expect(CHAVE_DO_ESTADO).toBe("labmanager:demo");
+  });
+});
+
+describe("pedido com dois horários", () => {
+  const pedido = {
+    disciplina: "Engenharia de Software",
+    professorId: professora,
+    curso: "Sistemas de Informação · 5º semestre · Noturno",
+    alunos: 40,
+    tipo: "grade" as const,
+    horarios: [4, 5],
+    datas: ["2026-12-02", "2026-12-09"],
+    labPreferido: "lab-07",
+    projetor: true,
+    softwares: [],
+  };
+
+  it("a aprovação ocupa o laboratório nos dois horários", () => {
+    const estado = aplicar(
+      {
+        tipo: "criarSolicitacao",
+        id: "r12",
+        agora: AGORA,
+        solicitacao: pedido,
+      },
+      {
+        tipo: "aprovar",
+        solicitacaoId: "r12",
+        labId: "lab-07",
+        agora: AGORA,
+        autorId: admin,
+      },
+    );
+    expect(
+      estado.reservas.filter((r) => r.solicitacaoId === "r12"),
+    ).toHaveLength(2);
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 4)).toMatchObject({
+      disciplina: "Engenharia de Software",
+    });
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 5)).toMatchObject({
+      disciplina: "Engenharia de Software",
+    });
+  });
+
+  it("cancelar uma aula libera os dois horários dessa data", () => {
+    const estado = aplicar(
+      {
+        tipo: "criarSolicitacao",
+        id: "r12",
+        agora: AGORA,
+        solicitacao: pedido,
+      },
+      {
+        tipo: "aprovar",
+        solicitacaoId: "r12",
+        labId: "lab-07",
+        agora: AGORA,
+        autorId: admin,
+      },
+      {
+        tipo: "cancelarAula",
+        solicitacaoId: "r12",
+        aula: "2026-12-02",
+        agora: AGORA,
+        autorId: professora,
+      },
+    );
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 4)).toBeNull();
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 5)).toBeNull();
+    expect(ocupacao(estado, "lab-07", "2026-12-09", 5)).not.toBeNull();
   });
 });

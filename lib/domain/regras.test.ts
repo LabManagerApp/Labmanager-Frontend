@@ -8,12 +8,18 @@ import {
 } from "./regras";
 
 describe("prazo de 24 horas para cancelar", () => {
-  it("sexta, 13 nov, 19h00 está exatamente a 24 horas: bloqueado", () => {
-    expect(horasAteAAula(AGORA, "2026-11-13", 4)).toBe(24);
+  it("sexta, 13 nov, 18h45 está a menos de 24 horas: bloqueado", () => {
+    expect(horasAteAAula(AGORA, "2026-11-13", 4)).toBe(23.75);
     expect(podeCancelarAula(AGORA, "2026-11-13", 4)).toBe(false);
   });
 
-  it("sexta, 13 nov, 20h50 está a mais de 24 horas: liberado", () => {
+  it("exatamente 24 horas antes ainda é tarde: bloqueado", () => {
+    const quinta1845 = { data: "2026-11-12", hora: "18:45" };
+    expect(horasAteAAula(quinta1845, "2026-11-13", 4)).toBe(24);
+    expect(podeCancelarAula(quinta1845, "2026-11-13", 4)).toBe(false);
+  });
+
+  it("sexta, 13 nov, 20h35 está a mais de 24 horas: liberado", () => {
     expect(podeCancelarAula(AGORA, "2026-11-13", 5)).toBe(true);
   });
 

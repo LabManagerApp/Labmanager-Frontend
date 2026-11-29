@@ -42,7 +42,7 @@ export function StatTile({
 }: {
   label: string;
   value: React.ReactNode;
-  /** Linha pequena depois do valor, como "até 20h50" ou "lugares". */
+  /** Linha pequena depois do valor, como "até 20h35" ou "lugares". */
   complement?: string;
   className?: string;
 }) {

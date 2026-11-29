@@ -15,8 +15,8 @@ export const SLOTS: WeekSlot[] = [
   { start: "09h20", end: "11h00" },
   { start: "13h30", end: "15h10" },
   { start: "15h20", end: "17h00" },
-  { start: "19h00", end: "20h40" },
-  { start: "20h50", end: "22h30" },
+  { start: "18h45", end: "20h25" },
+  { start: "20h35", end: "22h15" },
 ];
 
 export const WEEKS: { label: string; days: DateKey[]; events: WeekEvent[] }[] =
@@ -117,7 +117,7 @@ export const WEEKS: { label: string; days: DateKey[]; events: WeekEvent[] }[] =
     },
   ];
 
-/** Datas em que o Lab 03 já está reservado às 20h50 (Semana de Tecnologia). */
+/** Datas em que o Lab 03 já está reservado às 20h35 (Semana de Tecnologia). */
 export const LAB03_BUSY_2050: DateKey[] = ["2026-11-18", "2026-11-25"];
 
 /** Aulas do Lab 03 por dia de novembro, para a visão de mês. */

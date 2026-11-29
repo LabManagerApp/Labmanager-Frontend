@@ -33,22 +33,22 @@ describe("datas da grade", () => {
 });
 
 describe("conflito", () => {
-  it("grade de quarta às 20h50 no Lab 03 conflita em 18 e 25 nov", () => {
+  it("grade de quarta às 20h35 no Lab 03 conflita em 18 e 25 nov", () => {
     const datas = datasDaGrade(dados, 2, "2026-11-16", "2026-12-09");
-    expect(datasEmConflito(dados, "lab-03", datas, 5)).toEqual([
+    expect(datasEmConflito(dados, "lab-03", datas, [5])).toEqual([
       "2026-11-18",
       "2026-11-25",
     ]);
   });
 
   it("avulsa sem conflito", () => {
-    expect(datasEmConflito(dados, "lab-03", ["2026-11-19"], 5)).toEqual([]);
+    expect(datasEmConflito(dados, "lab-03", ["2026-11-19"], [5])).toEqual([]);
   });
 
   it("verifica capacidade e conflitos juntos", () => {
     const v = verificarLaboratorio(dados, "lab-08", {
       datas: ["2026-11-23"],
-      horario: 4,
+      horarios: [4],
       alunos: 30,
     });
     expect(v).toMatchObject({ comporta: false, conflitos: [], ok: false });
@@ -56,12 +56,12 @@ describe("conflito", () => {
 });
 
 describe("melhor laboratório", () => {
-  it("r1 (Banco de Dados, 42 alunos, segundas 19h00) vai para o Lab 07", () => {
+  it("r1 (Banco de Dados, 42 alunos, segundas 18h45) vai para o Lab 07", () => {
     expect(melhorLaboratorio(dados, solicitacao("r1"))).toBe("lab-07");
   });
 
   it("prefere quem tem projetor quando pedido, depois o menor", () => {
-    // r2: 30 alunos, quinta 19 nov 19h00, com projetor.
+    // r2: 30 alunos, quinta 19 nov 18h45, com projetor.
     expect(melhorLaboratorio(dados, solicitacao("r2"))).toBe("lab-06");
   });
 
@@ -85,7 +85,7 @@ describe("melhor laboratório", () => {
     expect(
       melhorLaboratorio(dados, {
         datas: ["2026-11-16"],
-        horario: 4,
+        horarios: [4],
         alunos: 60,
       }),
     ).toBeNull();
@@ -98,7 +98,7 @@ describe("alternativas no formulário", () => {
     const alts = alternativas(dados, {
       labAtual: "lab-03",
       datas,
-      horario: 5,
+      horarios: [5],
       alunos: 34,
       projetor: true,
       softwares: ["VS Code"],

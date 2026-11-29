@@ -4,26 +4,47 @@
  */
 import { addDays, weekdayIndex, type DateKey } from "@/lib/date";
 
-import { buscarLaboratorio, ehDiaSemAula, ocupacao } from "./agenda";
+import {
+  buscarLaboratorio,
+  ehDiaSemAula,
+  ocupacao,
+  type Ocupacao,
+} from "./agenda";
 import type { DadosAgenda, HorarioId, Laboratorio } from "./tipos";
 
 /** O que um pedido precisa para caber num laboratório. */
 export type Pedido = {
   datas: DateKey[];
-  horario: HorarioId;
+  horarios: HorarioId[];
   alunos: number;
   projetor?: boolean;
   softwares?: string[];
 };
 
-/** Datas do pedido em que o laboratório já está ocupado nesse horário. */
+/** Quem ocupa o laboratório na data em algum dos horários, ou null. */
+export function ocupacaoNosHorarios(
+  dados: DadosAgenda,
+  labId: string,
+  data: DateKey,
+  horarios: HorarioId[],
+): Ocupacao | null {
+  for (const h of horarios) {
+    const o = ocupacao(dados, labId, data, h);
+    if (o) return o;
+  }
+  return null;
+}
+
+/** Datas do pedido em que o laboratório já está ocupado em algum dos horários. */
 export function datasEmConflito(
   dados: DadosAgenda,
   labId: string,
   datas: DateKey[],
-  horario: HorarioId,
+  horarios: HorarioId[],
 ): DateKey[] {
-  return datas.filter((data) => ocupacao(dados, labId, data, horario));
+  return datas.filter((data) =>
+    ocupacaoNosHorarios(dados, labId, data, horarios),
+  );
 }
 
 export type VerificacaoDoLaboratorio = {
@@ -40,7 +61,12 @@ export function verificarLaboratorio(
   pedido: Pedido,
 ): VerificacaoDoLaboratorio {
   const lab = buscarLaboratorio(dados, labId);
-  const conflitos = datasEmConflito(dados, labId, pedido.datas, pedido.horario);
+  const conflitos = datasEmConflito(
+    dados,
+    labId,
+    pedido.datas,
+    pedido.horarios,
+  );
   const comporta = lab.capacidade >= pedido.alunos;
   return { lab, conflitos, comporta, ok: comporta && conflitos.length === 0 };
 }
@@ -117,7 +143,8 @@ export function alternativas(
         l.capacidade >= pedido.alunos &&
         (!pedido.projetor || l.projetor) &&
         softwares.every((s) => l.softwares.includes(s)) &&
-        datasEmConflito(dados, l.id, pedido.datas, pedido.horario).length === 0,
+        datasEmConflito(dados, l.id, pedido.datas, pedido.horarios).length ===
+          0,
     )
     .sort((a, b) => a.capacidade - b.capacidade)
     .slice(0, limite);
@@ -145,4 +172,22 @@ export function datasDaGrade(
     data = addDays(data, 7);
   }
   return datas;
+}
+
+/**
+ * Datas de uma grade em vários dias da semana (ex.: terças e quintas), em
+ * ordem, menos as que o professor tirou porque não vai usar o laboratório.
+ */
+export function datasDaGradeNosDias(
+  dados: Pick<DadosAgenda, "feriados">,
+  diasDaSemana: number[],
+  inicio: DateKey,
+  fim: DateKey,
+  excluidas: DateKey[] = [],
+): DateKey[] {
+  return Array.from(
+    new Set(diasDaSemana.flatMap((d) => datasDaGrade(dados, d, inicio, fim))),
+  )
+    .filter((d) => !excluidas.includes(d))
+    .sort();
 }

@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 
+import { PlanoDasAulas } from "@/components/plano-das-aulas";
 import { StatusBadge, type Status } from "@/components/status-badge";
 import { StatTile } from "@/components/stat";
 import {
@@ -28,7 +29,7 @@ import {
   weekdayIndex,
   type DateKey,
 } from "@/lib/date";
-import { rotuloDoHorario } from "@/lib/domain/horarios";
+import { rotuloDosHorarios } from "@/lib/domain/horarios";
 import { linkDeNovaReserva } from "@/lib/domain/reserva";
 import {
   ABAS_DE_STATUS,
@@ -268,7 +269,7 @@ function Detalhe({
       : (s.datas[0] ?? null);
   const subDoHorario = ehGrade
     ? quandoDaSolicitacao(s)
-    : rotuloDoHorario(s.horario);
+    : rotuloDosHorarios(s.horarios);
   const historico = historicoDaSolicitacao(dados, s, professorId);
 
   // O que o professor pode cancelar agora, e o que já passou do prazo.
@@ -372,6 +373,8 @@ function Detalhe({
           </div>
         ))}
       </dl>
+
+      <PlanoDasAulas solicitacao={s} />
 
       <div className="flex flex-col gap-2">
         <h3 className="text-subtitle">Histórico</h3>

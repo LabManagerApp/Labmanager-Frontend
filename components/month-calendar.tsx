@@ -64,6 +64,8 @@ type MonthContext = {
   selected?: DateKey;
   days: Record<DateKey, CalendarDayInfo>;
   offDates: DateKey[];
+  /** Último dia com aula (fim do semestre); os seguintes ficam sem aula. */
+  maxDate?: DateKey;
   large: boolean;
   interactive: boolean;
 };
@@ -76,8 +78,12 @@ function useMonthContext() {
   return ctx;
 }
 
+function isAfterEnd(ctx: MonthContext, key: DateKey) {
+  return !!ctx.maxDate && key > ctx.maxDate;
+}
+
 function isOffDay(ctx: MonthContext, key: DateKey) {
-  return isWeekend(key) || ctx.offDates.includes(key);
+  return isWeekend(key) || ctx.offDates.includes(key) || isAfterEnd(ctx, key);
 }
 
 /** Mesma precedência do protótipo: conflito > seleção > hoje > com reserva. */
@@ -99,6 +105,8 @@ function dayLabel(ctx: MonthContext, key: DateKey) {
   if (inMonth && key === ctx.selected) parts.push("selecionado");
   if (info?.description) parts.push(info.description);
   else if (info?.kind) parts.push(DEFAULT_DESCRIPTION[info.kind]);
+  else if (inMonth && isAfterEnd(ctx, key))
+    parts.push("depois do fim do semestre");
   else if (inMonth && isOffDay(ctx, key)) parts.push(DEFAULT_DESCRIPTION.off);
   if (ctx.large && info?.note) parts.push(info.note);
   if (!inMonth) parts.push("fora do mês");
@@ -196,6 +204,7 @@ export function MonthCalendar({
   days = {},
   offDates = [],
   minDate,
+  maxDate,
   onSelect,
   size = "compact",
   caption,
@@ -214,6 +223,8 @@ export function MonthCalendar({
   offDates?: DateKey[];
   /** Dias antes desta data não podem ser escolhidos. */
   minDate?: DateKey;
+  /** Dias depois desta data (fim do semestre) ficam sem aula e não podem ser escolhidos. */
+  maxDate?: DateKey;
   onSelect?: (date: DateKey) => void;
   /** compact: seletor de formulário. large: visão de mês do laboratório. */
   size?: "compact" | "large";
@@ -228,6 +239,7 @@ export function MonthCalendar({
     selected,
     days,
     offDates,
+    maxDate,
     large: size === "large",
     interactive: !!onSelect,
   };

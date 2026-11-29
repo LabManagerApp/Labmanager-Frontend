@@ -4,9 +4,10 @@
  */
 import { formatDateList } from "@/lib/date";
 
-import { nomeDoUsuario, ocupacao } from "./agenda";
+import { nomeDoUsuario } from "./agenda";
 import {
   escolhaInicial,
+  ocupacaoNosHorarios,
   opcoesParaAprovacao,
   type VerificacaoDoLaboratorio,
 } from "./conflito";
@@ -62,7 +63,7 @@ export function filtrarFila(
 function pedidoDe(s: Solicitacao) {
   return {
     datas: s.datas,
-    horario: s.horario,
+    horarios: s.horarios,
     alunos: s.alunos,
     projetor: s.projetor,
     softwares: s.softwares,
@@ -114,7 +115,7 @@ function descreverOpcao(
     detalhe = `Não comporta ${s.alunos} alunos`;
     selo = { texto: "Pequeno", estado: "conflito" };
   } else if (v.conflitos.length > 0) {
-    const o = ocupacao(dados, v.lab.id, v.conflitos[0], s.horario);
+    const o = ocupacaoNosHorarios(dados, v.lab.id, v.conflitos[0], s.horarios);
     detalhe = `Ocupado por ${o?.disciplina ?? "outra reserva"}${
       s.datas.length > 1
         ? ` em ${v.conflitos.length} de ${s.datas.length} datas`

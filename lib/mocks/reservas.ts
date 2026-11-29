@@ -6,7 +6,7 @@ import { FERIADOS, SEMESTRE } from "./calendario";
 /*
  * Grade semanal do semestre (as aulas fixas de cada laboratório) e as
  * reservas avulsas, do protótipo. Dia da semana: 0 = segunda … 4 = sexta.
- * Horário: índice em HORARIOS (4 = 19h00, 5 = 20h50).
+ * Horário: índice em HORARIOS (4 = 19h00, 5 = 20h35).
  */
 const GRADE: [
   lab: string,
