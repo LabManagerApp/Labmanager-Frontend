@@ -7,7 +7,7 @@ import type { DadosAgenda, Perfil } from "@/lib/domain/tipos";
 import { dadosIniciais } from "@/lib/mocks";
 
 /** Sobe a cada mudança no formato dos dados; o estado salvo antigo é descartado. */
-export const VERSAO_DO_ESTADO = 4;
+export const VERSAO_DO_ESTADO = 5;
 export const CHAVE_DO_ESTADO = "labmanager:demo";
 
 export type EstadoDemo = DadosAgenda & {
@@ -37,7 +37,9 @@ export function carregarEstado(storage: Leitor | undefined): EstadoDemo | null {
       estado.versao !== VERSAO_DO_ESTADO ||
       !Array.isArray(estado.laboratorios) ||
       !Array.isArray(estado.reservas) ||
-      !Array.isArray(estado.solicitacoes)
+      !Array.isArray(estado.solicitacoes) ||
+      !Array.isArray(estado.periodosSemAula) ||
+      !estado.semestre
     ) {
       return null;
     }

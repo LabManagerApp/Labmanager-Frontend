@@ -15,6 +15,14 @@ import {
   nomeDoUsuario,
   statusDoLaboratorio,
 } from "@/lib/domain/agenda";
+import {
+  periodoDoFormulario,
+  validarPeriodo,
+  validarSemestre,
+  type ErrosDoPeriodo,
+  type ErrosDoSemestre,
+  type FormularioDePeriodo,
+} from "@/lib/domain/calendario";
 import { diasLetivos } from "@/lib/domain/disponibilidade";
 import {
   laboratorioDoFormulario,
@@ -31,6 +39,7 @@ import type {
   Laboratorio,
   Perfil,
   PerfilGestor,
+  Semestre,
 } from "@/lib/domain/tipos";
 import {
   AGORA,
@@ -39,7 +48,6 @@ import {
   NOTIFICACOES,
   PERIODOS_DE_RELATORIO,
   RELATORIOS,
-  SEMESTRE,
   USUARIO_DEMO,
 } from "@/lib/mocks";
 
@@ -56,8 +64,13 @@ export function useAgora() {
   return React.useMemo(() => ({ ...AGORA, horario: horarioAtual(AGORA) }), []);
 }
 
+/** O semestre configurado pelo administrador no Calendário. */
 export function useSemestre() {
-  return SEMESTRE;
+  return useStore().estado.semestre;
+}
+
+export function usePeriodosSemAula() {
+  return useStore().estado.periodosSemAula;
 }
 
 /** Usuário de demonstração de cada perfil. */
@@ -290,6 +303,31 @@ export function useAcoes(gestor: PerfilGestor = "admin") {
       },
       marcarNotificacoesLidas(perfil: Perfil) {
         dispatch({ tipo: "marcarNotificacoesLidas", perfil });
+      },
+      /** Valida e grava as datas do semestre (só o administrador). */
+      salvarSemestre(semestre: Semestre): ErrosDoSemestre {
+        const erros = validarSemestre(semestre);
+        if (Object.keys(erros).length === 0) {
+          dispatch({
+            tipo: "salvarSemestre",
+            semestre: { ...semestre, nome: semestre.nome.trim() },
+          });
+        }
+        return erros;
+      },
+      /** Valida e cadastra um feriado ou recesso (só o administrador). */
+      adicionarPeriodoSemAula(form: FormularioDePeriodo): ErrosDoPeriodo {
+        const erros = validarPeriodo(form);
+        if (Object.keys(erros).length === 0) {
+          dispatch({
+            tipo: "adicionarPeriodoSemAula",
+            periodo: periodoDoFormulario(form, estado.periodosSemAula),
+          });
+        }
+        return erros;
+      },
+      removerPeriodoSemAula(id: string) {
+        dispatch({ tipo: "removerPeriodoSemAula", id });
       },
       /** Valida e grava um laboratório (cadastro ou edição, só o administrador). */
       salvarLaboratorio(

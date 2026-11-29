@@ -438,3 +438,35 @@ describe("cancelamento pela coordenação", () => {
     ).toBe(inicial);
   });
 });
+
+describe("calendário do semestre", () => {
+  it("um feriado novo tira as aulas do dia; remover devolve", () => {
+    const comFeriado = aplicar({
+      tipo: "adicionarPeriodoSemAula",
+      periodo: {
+        id: "p-x",
+        inicio: "2026-11-18",
+        fim: "2026-11-18",
+        descricao: "Dia da Universidade",
+        tipo: "feriado",
+      },
+    });
+    expect(comFeriado.feriados).toContain("2026-11-18");
+    expect(ocupacao(comFeriado, "lab-03", "2026-11-18", 4)).toBeNull();
+
+    const semFeriado = reducer(comFeriado, {
+      tipo: "removerPeriodoSemAula",
+      id: "p-x",
+    });
+    expect(semFeriado.feriados).not.toContain("2026-11-18");
+    expect(ocupacao(semFeriado, "lab-03", "2026-11-18", 4)).not.toBeNull();
+  });
+
+  it("salva o semestre com outro prazo de grade", () => {
+    const estado = aplicar({
+      tipo: "salvarSemestre",
+      semestre: { ...estadoInicial().semestre, prazoGrade: "2026-11-10" },
+    });
+    expect(estado.semestre.prazoGrade).toBe("2026-11-10");
+  });
+});

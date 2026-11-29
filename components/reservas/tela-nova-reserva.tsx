@@ -67,6 +67,7 @@ import {
   datasPossiveisDaGrade,
   escolhasDaUrl,
   formularioInicial,
+  gradeLiberada,
   inicioDaGrade,
   montarSolicitacao,
   textoDeSoftwareFaltando,
@@ -111,9 +112,14 @@ export function TelaNovaReserva() {
   const parametros = useSearchParams();
 
   const ctx = React.useMemo(
-    () => ({ agora, fimDoSemestre: semestre.fim as DateKey }),
-    [agora, semestre.fim],
+    () => ({
+      agora,
+      fimDoSemestre: semestre.fim,
+      prazoGrade: semestre.prazoGrade,
+    }),
+    [agora, semestre.fim, semestre.prazoGrade],
   );
+  const gradeAberta = gradeLiberada(ctx);
   const [form, setForm] = React.useState<FormularioDeReserva>(() =>
     formularioInicial(ctx, escolhasDaUrl(parametros, dados, ctx)),
   );
@@ -181,7 +187,7 @@ export function TelaNovaReserva() {
   const excluidas = possiveis.filter((d) => form.datasExcluidas.includes(d));
   const periodo =
     ehGrade && form.diasDaSemana.length > 0
-      ? `${capitalizar(diasDaGrade(possiveis))} de ${formatDayMonth(inicio)} a ${formatDayMonth(semestre.fim as DateKey)} · ${analise.datas.length} ${analise.datas.length === 1 ? "aula" : "aulas"}${analise.datas.length > 0 ? ` (${formatDateList(analise.datas)})` : ""}`
+      ? `${capitalizar(diasDaGrade(possiveis))} de ${formatDayMonth(inicio)} a ${formatDayMonth(semestre.fim)} · ${analise.datas.length} ${analise.datas.length === 1 ? "aula" : "aulas"}${analise.datas.length > 0 ? ` (${formatDateList(analise.datas)})` : ""}`
       : "";
 
   const diasDoCalendario: Record<DateKey, CalendarDayInfo> = {};
@@ -267,9 +273,19 @@ export function TelaNovaReserva() {
               />
               <p className="text-body-sm text-ink-muted">
                 {ehGrade
-                  ? "Repete toda semana até o fim do semestre, exceto feriados e recessos."
+                  ? `Repete toda semana até o fim do semestre, exceto feriados e recessos. Pedidos de grade até ${formatDayMonth(semestre.prazoGrade)}.`
                   : "Vale para uma única data."}
               </p>
+              {ehGrade && !gradeAberta ? (
+                <Alert variant="warning" icon={Info}>
+                  <AlertTitle>Prazo da grade encerrado</AlertTitle>
+                  <AlertDescription>
+                    Os pedidos de grade deste semestre iam até{" "}
+                    {formatDayMonth(semestre.prazoGrade)}. Agora só dá para
+                    pedir reserva avulsa.
+                  </AlertDescription>
+                </Alert>
+              ) : null}
             </div>
 
             <Divisor titulo="Turma" />
@@ -587,8 +603,7 @@ export function TelaNovaReserva() {
                   size="icon"
                   aria-label="Próximo mês"
                   disabled={
-                    mes.month === monthOf(semestre.fim as DateKey) &&
-                    mes.year === 2026
+                    mes.month === monthOf(semestre.fim) && mes.year === 2026
                   }
                   onClick={() => setMes(addMonths(mes.year, mes.month, 1))}
                 >
@@ -604,7 +619,7 @@ export function TelaNovaReserva() {
               days={diasDoCalendario}
               offDates={dados.feriados}
               minDate={ehGrade ? inicio : datasAvulsas[0]}
-              maxDate={semestre.fim as DateKey}
+              maxDate={semestre.fim}
               showCaption={false}
               onSelect={escolherNoCalendario}
               legend={[
@@ -620,7 +635,7 @@ export function TelaNovaReserva() {
               <p className="text-body-sm text-ink-muted">
                 Clique numa aula para tirá-la da grade, ou num dia de outra
                 semana para acrescentar esse dia. O semestre termina em{" "}
-                {formatDayMonth(semestre.fim as DateKey)}.
+                {formatDayMonth(semestre.fim)}.
               </p>
             ) : null}
 

@@ -40,7 +40,7 @@ const ROTAS: Record<Perfil, string[]> = {
  * Rotas de gestão que só o administrador abre, mesmo estando dentro de um
  * prefixo liberado a outro perfil (o coordenador abre /admin, mas não estas).
  */
-const SO_DO_ADMIN = ["/admin/laboratorios"];
+const SO_DO_ADMIN = ["/admin/gestao"];
 
 /** Rotas que qualquer pessoa abre, com ou sem login. */
 const PUBLICAS = ["/login", "/design-system"];

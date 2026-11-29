@@ -24,16 +24,18 @@ describe("acesso por perfil", () => {
     expect(podeAcessar("coordenador", "/admin/solicitacoes")).toBe(true);
     expect(podeAcessar("coordenador", "/admin/relatorios")).toBe(true);
     expect(podeAcessar("coordenador", "/laboratorios/lab-03")).toBe(true);
-    expect(podeAcessar("coordenador", "/admin/laboratorios")).toBe(false);
+    expect(podeAcessar("coordenador", "/admin/gestao/laboratorios")).toBe(
+      false,
+    );
     expect(podeAcessar("coordenador", "/reservas/nova")).toBe(false);
-    expect(podeAcessar("admin", "/admin/laboratorios")).toBe(true);
-    expect(decidirAcesso("/admin/laboratorios", "coordenador")).toEqual({
+    expect(podeAcessar("admin", "/admin/gestao/laboratorios")).toBe(true);
+    expect(decidirAcesso("/admin/gestao/laboratorios", "coordenador")).toEqual({
       tipo: "redirecionar",
       para: "/admin",
     });
-    expect(destinoDepoisDoLogin("coordenador", "/admin/laboratorios")).toBe(
-      "/admin",
-    );
+    expect(
+      destinoDepoisDoLogin("coordenador", "/admin/gestao/laboratorios"),
+    ).toBe("/admin");
   });
 
   it("não confunde prefixos parecidos", () => {

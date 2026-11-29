@@ -76,9 +76,10 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 | Aluno         | Beatriz Teles        | `/aluno`        | `/aluno` (web e celular)                                                            |
 | Professor     | Profa. Marina Duarte | `/laboratorios` | `/laboratorios`, `/prancheta`, `/reservas/nova`, `/minhas-reservas`                 |
 | Coordenador   | Profa. Lúcia Andrade | `/admin`        | `/admin`, `/admin/solicitacoes`, `/admin/relatorios`, `/laboratorios`, `/prancheta` |
-| Administrador | Carlos Lima          | `/admin`        | Tudo do coordenador e mais `/admin/laboratorios` (gestão de laboratórios)           |
+| Administrador | Carlos Lima          | `/admin`        | Tudo do coordenador e mais `/admin/gestao` (laboratórios, calendário e usuários)    |
 
 - **Coordenador e administrador.** O coordenador opera as reservas: aprova e nega solicitações, acompanha o painel e os relatórios. O administrador faz o mesmo e ainda gerencia os laboratórios (cadastro, edição, recursos e períodos de manutenção). O histórico de cada solicitação registra quem decidiu.
+- **Calendário do semestre** (Gestão → Calendário, só o administrador). Define o semestre, o prazo para pedir grade e os feriados e recessos. Depois do prazo, a Nova reserva só aceita reserva avulsa. Ao cadastrar um dia sem aula, a tela avisa quantas aulas já reservadas deixarão de acontecer (RF-007).
 
 - **Sessão simulada.** O perfil fica num cookie (`labmanager-perfil`). Não há senha nem usuário de verdade.
 - **RBAC simulado.** O arquivo `proxy.ts` lê o cookie antes de cada página: sem login, manda para o login guardando o destino; em rota de outro perfil, volta para o início do perfil. No Next.js 16, `proxy.ts` é o novo nome do antigo `middleware.ts`. As regras ficam em `lib/domain/acesso.ts`, com testes.

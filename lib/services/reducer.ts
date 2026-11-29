@@ -10,9 +10,12 @@ import {
   podeCancelarAula,
   restantesDa,
 } from "@/lib/domain/regras";
+import { diasSemAulaDosPeriodos } from "@/lib/domain/calendario";
 import type {
   Agora,
   Laboratorio,
+  PeriodoSemAula,
+  Semestre,
   NovaSolicitacao,
   EventoHistorico,
   Perfil,
@@ -28,6 +31,9 @@ export type Acao =
   | { tipo: "carregar"; estado: EstadoDemo }
   | { tipo: "restaurar" }
   | { tipo: "marcarNotificacoesLidas"; perfil: Perfil }
+  | { tipo: "salvarSemestre"; semestre: Semestre }
+  | { tipo: "adicionarPeriodoSemAula"; periodo: PeriodoSemAula }
+  | { tipo: "removerPeriodoSemAula"; id: string }
   /** Cadastra (id novo) ou atualiza (id existente) um laboratório. */
   | { tipo: "salvarLaboratorio"; laboratorio: Laboratorio }
   | {
@@ -130,6 +136,24 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
   switch (acao.tipo) {
     case "carregar":
       return acao.estado;
+
+    case "salvarSemestre":
+      return { ...estado, semestre: acao.semestre };
+
+    case "adicionarPeriodoSemAula":
+    case "removerPeriodoSemAula": {
+      const periodos =
+        acao.tipo === "adicionarPeriodoSemAula"
+          ? [...estado.periodosSemAula, acao.periodo]
+          : estado.periodosSemAula.filter((p) => p.id !== acao.id);
+      if (periodos.length === estado.periodosSemAula.length) return estado;
+      // Os dias sem aula das regras saem sempre dos períodos cadastrados.
+      return {
+        ...estado,
+        periodosSemAula: periodos,
+        feriados: diasSemAulaDosPeriodos(periodos),
+      };
+    }
 
     case "salvarLaboratorio": {
       const existe = estado.laboratorios.some(
