@@ -169,7 +169,7 @@ export const TYPE_STYLES: {
     name: "body-sm",
     className: "text-body-sm",
     spec: "13/18 · 400",
-    sample: "Qui, 12 nov · 19h00–20h40",
+    sample: "Qui, 12 nov · 18h45–20h25",
     usage: "Metadados, legendas, apoio.",
   },
   {

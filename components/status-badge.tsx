@@ -29,7 +29,7 @@ export function StatusBadge({
   className,
 }: {
   status: Status;
-  /** Troca o texto padrão, por exemplo "Livre até 20h50". */
+  /** Troca o texto padrão, por exemplo "Livre até 20h35". */
   children?: React.ReactNode;
   className?: string;
 }) {

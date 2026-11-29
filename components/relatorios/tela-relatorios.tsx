@@ -147,7 +147,7 @@ export function TelaRelatorios() {
           />
           <p className="text-body-sm text-ink-muted">
             {turno === "noturno"
-              ? "Só o turno da noite, das 19h00 às 22h30."
+              ? "Só o turno da noite, das 18h45 às 22h15."
               : "Média dos três turnos. O Lab 06 ficou em manutenção de 9 a 13 nov."}
           </p>
         </Card>
@@ -224,7 +224,7 @@ export function TelaRelatorios() {
             legenda={`Ocupação por turno, ${relatorio.rotulo}`}
           />
           <p className="text-body-sm text-ink-muted">
-            O pico de ocupação é das 19h00 às 20h40, de segunda a quinta.
+            O pico de ocupação é das 18h45 às 20h25, de segunda a quinta.
           </p>
         </Card>
       </div>

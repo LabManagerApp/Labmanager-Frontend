@@ -118,7 +118,7 @@ export function ocupacao(
 
 export type StatusLaboratorio = {
   estado: "livre" | "ocupado" | "manutencao";
-  /** "Livre até 20h50", "Estrutura de Dados · Prof. Paulo Nogueira · até 20h40"… */
+  /** "Livre até 20h35", "Estrutura de Dados · Prof. Paulo Nogueira · até 20h25"… */
   detalhe: string;
   ocupacao: Ocupacao | null;
 };
@@ -214,7 +214,7 @@ export function eventosDoLaboratorio(
         (s) =>
           s.status === "pendente" &&
           s.labPreferido === labId &&
-          s.horario === h &&
+          s.horarios.includes(h) &&
           s.datas.includes(data),
       );
       if (pendente) {

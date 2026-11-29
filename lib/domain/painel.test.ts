@@ -50,7 +50,7 @@ describe("o que o sistema sugere para cada pendente", () => {
     expect(a.podeAprovar).toBe(false);
   });
 
-  it("Segurança de Redes no Lab 05 tem conflito: ocupado nas terças às 20h50", () => {
+  it("Segurança de Redes no Lab 05 tem conflito: ocupado nas terças às 20h35", () => {
     expect(analisarPendente(dados, s("r4")).conflitoComPreferido).toBe(true);
   });
 
@@ -77,7 +77,7 @@ describe("mapa de ocupação", () => {
     const lab01 = mapa[0];
     expect(lab01.dias[0].horarios[4]).toEqual({
       situacao: "aula",
-      descricao: "19h00 · Programação Web",
+      descricao: "18h45 · Programação Web",
     });
     expect(lab01.dias[0].horarios[0].situacao).toBe("livre");
     const lab06 = mapa[5];

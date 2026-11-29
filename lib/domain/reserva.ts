@@ -7,34 +7,41 @@ import {
   formatDateList,
   formatShortDate,
   startOfWeek,
+  weekdayIndex,
   type DateKey,
 } from "@/lib/date";
 
-import { buscarLaboratorio, ocupacao } from "./agenda";
+import { buscarLaboratorio } from "./agenda";
 import {
   alternativas,
-  datasDaGrade,
+  datasDaGradeNosDias,
   datasEmConflito,
+  ocupacaoNosHorarios,
   softwaresFaltando,
 } from "./conflito";
 import { diasLetivos } from "./disponibilidade";
-import { fimDoHorario, inicioDoHorario } from "./horarios";
+import { textoDosHorarios } from "./horarios";
+import { planoDasDatas } from "./plano";
 import type {
   Agora,
   DadosAgenda,
   HorarioId,
   Laboratorio,
   NovaSolicitacao,
+  PlanoDaAula,
   TipoReserva,
 } from "./tipos";
 
 export type FormularioDeReserva = {
   tipo: TipoReserva;
-  /** 0 = segunda … 4 = sexta. Vale para a grade. */
-  diaDaSemana: number;
+  /** 0 = segunda … 4 = sexta. Vale para a grade; pode ser mais de um dia. */
+  diasDaSemana: number[];
+  /** Datas da grade em que o professor não vai usar o laboratório. */
+  datasExcluidas: DateKey[];
   /** Vale para a avulsa. */
   data: DateKey;
-  horario: HorarioId;
+  /** Um ou mais horários, como 18h45–20h25 e 20h35–22h15 seguidos. */
+  horarios: HorarioId[];
   labId: string;
   /** "Deixar o administrador escolher": o laboratório fica em aberto. */
   administradorEscolhe: boolean;
@@ -45,6 +52,8 @@ export type FormularioDeReserva = {
   alunos: string;
   projetor: boolean;
   softwares: string[];
+  /** Plano opcional de cada aula, por data. */
+  plano: Record<DateKey, PlanoDaAula>;
 };
 
 export type ContextoDaReserva = {
@@ -70,6 +79,20 @@ export function datasParaAvulsa(
   return diasLetivos(dados, primeiraDataAvulsa(ctx.agora), ctx.fimDoSemestre);
 }
 
+/** Todas as datas dos dias escolhidos da grade, antes de tirar as excluídas. */
+export function datasPossiveisDaGrade(
+  dados: Pick<DadosAgenda, "feriados">,
+  form: Pick<FormularioDeReserva, "diasDaSemana">,
+  ctx: ContextoDaReserva,
+): DateKey[] {
+  return datasDaGradeNosDias(
+    dados,
+    form.diasDaSemana,
+    inicioDaGrade(ctx.agora),
+    ctx.fimDoSemestre,
+  );
+}
+
 /** As datas do pedido: uma data (avulsa) ou toda a recorrência (grade). */
 export function datasDoFormulario(
   dados: Pick<DadosAgenda, "feriados">,
@@ -78,12 +101,52 @@ export function datasDoFormulario(
 ): DateKey[] {
   return form.tipo === "avulsa"
     ? [form.data]
-    : datasDaGrade(
-        dados,
-        form.diaDaSemana,
-        inicioDaGrade(ctx.agora),
-        ctx.fimDoSemestre,
+    : datasPossiveisDaGrade(dados, form, ctx).filter(
+        (d) => !form.datasExcluidas.includes(d),
       );
+}
+
+function alternar<T>(lista: T[], item: T): T[] {
+  return lista.includes(item)
+    ? lista.filter((x) => x !== item)
+    : [...lista, item];
+}
+
+/** Liga ou desliga um dia da semana da grade. */
+export function alternarDiaDaSemana(
+  form: FormularioDeReserva,
+  dia: number,
+): Partial<FormularioDeReserva> {
+  return {
+    diasDaSemana: alternar(form.diasDaSemana, dia).sort((a, b) => a - b),
+  };
+}
+
+/** Liga ou desliga um horário; ficam sempre em ordem. */
+export function alternarHorario(
+  form: FormularioDeReserva,
+  horario: HorarioId,
+): Partial<FormularioDeReserva> {
+  return { horarios: alternar(form.horarios, horario).sort((a, b) => a - b) };
+}
+
+/**
+ * Clique numa data do calendário da grade: num dia da semana já escolhido,
+ * tira a data da grade (ou a devolve); num dia que não está na grade,
+ * acrescenta esse dia da semana.
+ */
+export function alternarDataDaGrade(
+  form: FormularioDeReserva,
+  data: DateKey,
+): Partial<FormularioDeReserva> {
+  const dia = weekdayIndex(data);
+  if (!form.diasDaSemana.includes(dia)) {
+    return {
+      diasDaSemana: [...form.diasDaSemana, dia].sort((a, b) => a - b),
+      datasExcluidas: form.datasExcluidas.filter((d) => d !== data),
+    };
+  }
+  return { datasExcluidas: alternar(form.datasExcluidas, data).sort() };
 }
 
 export type ConflitoDeData = { data: DateKey; disciplina: string };
@@ -114,9 +177,10 @@ export function analisarReserva(
     : buscarLaboratorio(dados, form.labId);
 
   const conflitos: ConflitoDeData[] = lab
-    ? datasEmConflito(dados, lab.id, datas, form.horario).map((data) => ({
+    ? datasEmConflito(dados, lab.id, datas, form.horarios).map((data) => ({
         data,
-        disciplina: ocupacao(dados, lab.id, data, form.horario)!.disciplina,
+        disciplina: ocupacaoNosHorarios(dados, lab.id, data, form.horarios)!
+          .disciplina,
       }))
     : [];
   const capacidadeExcedida = !!lab && alunos > lab.capacidade;
@@ -127,7 +191,7 @@ export function analisarReserva(
       ? alternativas(dados, {
           labAtual: lab.id,
           datas,
-          horario: form.horario,
+          horarios: form.horarios,
           alunos,
           projetor: form.projetor,
           softwares: form.softwares,
@@ -135,7 +199,10 @@ export function analisarReserva(
       : [];
 
   let motivo: string | null = null;
-  if (conflitos.length > 0) motivo = "Resolva o conflito de horário";
+  if (form.tipo === "grade" && form.diasDaSemana.length === 0)
+    motivo = "Escolha pelo menos um dia da semana";
+  else if (form.horarios.length === 0) motivo = "Escolha pelo menos um horário";
+  else if (conflitos.length > 0) motivo = "Resolva o conflito de horário";
   else if (capacidadeExcedida)
     motivo = "Ajuste o número de alunos ou o laboratório";
   else if (!form.disciplina.trim()) motivo = "Informe a disciplina";
@@ -166,23 +233,23 @@ export function tituloDoConflito(
 }
 
 export function textoDoConflito(
-  form: Pick<FormularioDeReserva, "horario">,
+  form: Pick<FormularioDeReserva, "horarios">,
   analise: AnaliseDaReserva,
 ): string {
   const lab = analise.lab!;
   const datas = formatDateList(analise.conflitos.map((c) => c.data));
-  return `O ${lab.nome} já está reservado em ${datas}, das ${inicioDoHorario(form.horario)} às ${fimDoHorario(form.horario)} (${analise.conflitos[0].disciplina}). Troque de laboratório ou ajuste o horário.`;
+  return `O ${lab.nome} já está reservado em ${datas}, ${textoDosHorarios(form.horarios)} (${analise.conflitos[0].disciplina}). Troque de laboratório ou ajuste o horário.`;
 }
 
 export function textoSemConflito(
-  form: Pick<FormularioDeReserva, "tipo" | "horario" | "data">,
+  form: Pick<FormularioDeReserva, "tipo" | "horarios" | "data">,
   analise: AnaliseDaReserva,
 ): string {
   const quando =
     form.tipo === "grade"
       ? `nas ${analise.datas.length} datas`
       : `em ${formatShortDate(form.data)}`;
-  return `O ${analise.lab!.nome} está livre ${quando}, das ${inicioDoHorario(form.horario)} às ${fimDoHorario(form.horario)}.`;
+  return `O ${analise.lab!.nome} está livre ${quando}, ${textoDosHorarios(form.horarios)}.`;
 }
 
 export function tituloDasAlternativas(
@@ -207,8 +274,9 @@ export function montarSolicitacao(
     curso: [form.curso.trim(), form.periodo.trim()].filter(Boolean).join(" · "),
     alunos: analise.alunos,
     tipo: form.tipo,
-    horario: form.horario,
+    horarios: [...form.horarios].sort((a, b) => a - b),
     datas: analise.datas,
+    planoDasAulas: planoDasDatas(form.plano, analise.datas),
     labPreferido: form.administradorEscolhe ? undefined : form.labId,
     projetor: form.projetor,
     softwares: form.softwares,
@@ -222,9 +290,10 @@ export function formularioInicial(
 ): FormularioDeReserva {
   return {
     tipo: "grade",
-    diaDaSemana: 2,
+    diasDaSemana: [2],
+    datasExcluidas: [],
     data: addDays(ctx.agora.data, 6),
-    horario: 5,
+    horarios: [5],
     labId: "lab-03",
     administradorEscolhe: false,
     disciplina: "Interação Humano-Computador",
@@ -233,6 +302,7 @@ export function formularioInicial(
     alunos: "34",
     projetor: true,
     softwares: ["VS Code"],
+    plano: {},
     ...mudancas,
   };
 }
@@ -280,7 +350,7 @@ export function escolhasDaUrl(
     horario >= 0 &&
     horario <= 5
   ) {
-    mudancas.horario = horario;
+    mudancas.horarios = [horario];
   }
 
   if (params.get("tipo") === "avulsa") {

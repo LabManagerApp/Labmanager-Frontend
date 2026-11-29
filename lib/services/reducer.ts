@@ -4,6 +4,7 @@
  */
 import { formatDayMonth, type DateKey } from "@/lib/date";
 import { buscarLaboratorio } from "@/lib/domain/agenda";
+import { primeiroHorario } from "@/lib/domain/horarios";
 import {
   justificativaValida,
   podeCancelarAula,
@@ -147,18 +148,19 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
       const s = estado.solicitacoes.find((x) => x.id === acao.solicitacaoId);
       if (!s || s.status !== "pendente") return estado;
       const lab = buscarLaboratorio(estado, acao.labId);
-      const reserva: Reserva = {
-        id: `reserva-${s.id}`,
+      // Uma reserva por horário pedido, todas com as mesmas datas.
+      const novas: Reserva[] = s.horarios.map((horario) => ({
+        id: `reserva-${s.id}-${horario}`,
         labId: lab.id,
         tipo: s.tipo,
-        horario: s.horario,
+        horario,
         datas: [...s.datas],
         datasCanceladas: [],
         disciplina: s.disciplina,
         responsavelId: s.professorId,
         solicitacaoId: s.id,
         status: "ativa",
-      };
+      }));
       const aprovado = atualizarSolicitacao(estado, s.id, (x) =>
         comEvento(
           { ...x, status: "aprovada", labAtribuido: lab.id },
@@ -169,7 +171,7 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
           },
         ),
       );
-      return { ...aprovado, reservas: [...aprovado.reservas, reserva] };
+      return { ...aprovado, reservas: [...aprovado.reservas, ...novas] };
     }
 
     case "negar": {
@@ -205,7 +207,7 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
         !s ||
         s.status !== "aprovada" ||
         !s.datas.includes(acao.aula) ||
-        !podeCancelarAula(acao.agora, acao.aula, s.horario)
+        !podeCancelarAula(acao.agora, acao.aula, primeiroHorario(s.horarios))
       ) {
         return estado;
       }
@@ -243,7 +245,7 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
       const restantes = restantesDa(s, jaCanceladas, acao.agora);
       // Só cancela o que ainda está dentro do prazo de 24 horas.
       const aCancelar = restantes.filter((d) =>
-        podeCancelarAula(acao.agora, d, s.horario),
+        podeCancelarAula(acao.agora, d, primeiroHorario(s.horarios)),
       );
       const foraDoPrazo = restantes.filter((d) => !aCancelar.includes(d));
       if (aCancelar.length === 0) return estado;

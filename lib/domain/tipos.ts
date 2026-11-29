@@ -7,7 +7,7 @@ import type { DateKey } from "@/lib/date";
 
 export type { DateKey };
 
-/** Índice do horário de aula em HORARIOS (0 = 07h30 … 5 = 20h50). */
+/** Índice do horário de aula em HORARIOS (0 = 07h30 … 5 = 20h35). */
 export type HorarioId = number;
 
 export type Perfil = "aluno" | "professor" | "admin";
@@ -71,6 +71,17 @@ export type EventoHistorico = {
   autorId: string;
 };
 
+/**
+ * O que o professor planeja para uma aula, como na planilha de reserva de
+ * grade: título, objetivo e se é avaliação com a internet bloqueada.
+ */
+export type PlanoDaAula = {
+  titulo?: string;
+  objetivo?: string;
+  /** Avaliação: o técnico bloqueia a internet do laboratório nessa aula. */
+  semInternet?: boolean;
+};
+
 export type Solicitacao = {
   id: string;
   disciplina: string;
@@ -79,8 +90,15 @@ export type Solicitacao = {
   curso: string;
   alunos: number;
   tipo: TipoReserva;
-  horario: HorarioId;
+  /**
+   * Horários pedidos, em ordem (ex.: [4, 5] para 18h45–22h15). Valem para
+   * todas as datas. Na aprovação, cada horário vira uma Reserva.
+   */
+  horarios: HorarioId[];
+  /** Todas as datas, de um ou mais dias da semana, em ordem. */
   datas: DateKey[];
+  /** Plano de cada aula, só das datas que o professor preencheu. */
+  planoDasAulas?: Record<DateKey, PlanoDaAula>;
   labPreferido?: string;
   projetor: boolean;
   softwares: string[];

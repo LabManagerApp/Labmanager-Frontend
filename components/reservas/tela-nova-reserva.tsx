@@ -9,10 +9,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Info,
   Monitor,
   Users,
+  WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
@@ -24,6 +24,7 @@ import {
   type CalendarDayInfo,
 } from "@/components/month-calendar";
 import { Passos } from "@/components/passos";
+import { PlanoDasAulas } from "@/components/plano-das-aulas";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -49,11 +50,21 @@ import {
   WEEKDAYS_SHORT,
   type DateKey,
 } from "@/lib/date";
-import { HORARIOS, rotuloDoHorario } from "@/lib/domain/horarios";
-import { todosOsSoftwares } from "@/lib/domain/laboratorios";
 import {
+  HORARIOS,
+  rotuloDoHorario,
+  rotuloDosHorarios,
+} from "@/lib/domain/horarios";
+import { todosOsSoftwares } from "@/lib/domain/laboratorios";
+import { diasDaGrade } from "@/lib/domain/minhas-reservas";
+import { datasSemInternet, planoDasDatas } from "@/lib/domain/plano";
+import {
+  alternarDataDaGrade,
+  alternarDiaDaSemana,
+  alternarHorario,
   analisarReserva,
   datasParaAvulsa,
+  datasPossiveisDaGrade,
   escolhasDaUrl,
   formularioInicial,
   inicioDaGrade,
@@ -65,6 +76,7 @@ import {
   tituloDoConflito,
   type FormularioDeReserva,
 } from "@/lib/domain/reserva";
+import type { PlanoDaAula } from "@/lib/domain/tipos";
 import {
   useAcoes,
   useAgora,
@@ -140,10 +152,17 @@ export function TelaNovaReserva() {
 
   function escolherNoCalendario(data: DateKey) {
     if (ehGrade) {
-      mudar({ diaDaSemana: (parseDateKey(data).getDay() + 6) % 7 });
+      setForm((f) => ({ ...f, ...alternarDataDaGrade(f, data) }));
     } else {
       mudar({ data });
     }
+  }
+
+  function mudarPlano(data: DateKey, mudancas: PlanoDaAula) {
+    setForm((f) => ({
+      ...f,
+      plano: { ...f.plano, [data]: { ...f.plano[data], ...mudancas } },
+    }));
   }
 
   function enviar() {
@@ -158,16 +177,27 @@ export function TelaNovaReserva() {
     setEtapa(0);
   }
 
-  const periodo = ehGrade
-    ? `Toda ${WEEKDAYS_LONG[form.diaDaSemana]} de ${formatDayMonth(inicio)} a ${formatDayMonth(semestre.fim as DateKey)} · ${analise.datas.length} ${analise.datas.length === 1 ? "aula" : "aulas"} (${formatDateList(analise.datas)})`
-    : "";
+  const possiveis = ehGrade ? datasPossiveisDaGrade(dados, form, ctx) : [];
+  const excluidas = possiveis.filter((d) => form.datasExcluidas.includes(d));
+  const periodo =
+    ehGrade && form.diasDaSemana.length > 0
+      ? `${capitalizar(diasDaGrade(possiveis))} de ${formatDayMonth(inicio)} a ${formatDayMonth(semestre.fim as DateKey)} · ${analise.datas.length} ${analise.datas.length === 1 ? "aula" : "aulas"}${analise.datas.length > 0 ? ` (${formatDateList(analise.datas)})` : ""}`
+      : "";
 
   const diasDoCalendario: Record<DateKey, CalendarDayInfo> = {};
   if (ehGrade) {
     for (const d of analise.datas) diasDoCalendario[d] = { kind: "has" };
+    for (const d of excluidas)
+      diasDoCalendario[d] = { description: "tirada da grade" };
   }
   for (const c of analise.conflitos)
     diasDoCalendario[c.data] = { kind: "conflict" };
+
+  const plano = planoDasDatas(form.plano, analise.datas);
+  const semInternet = datasSemInternet({
+    datas: analise.datas,
+    planoDasAulas: plano,
+  });
 
   const resumo: [string, string][] = [
     ["Disciplina", form.disciplina.trim()],
@@ -180,9 +210,15 @@ export function TelaNovaReserva() {
     [
       "Quando",
       ehGrade
-        ? `${capitalizar(WEEKDAYS_LONG[form.diaDaSemana])}s, ${rotuloDoHorario(form.horario)} · ${analise.datas.length} aulas`
-        : `${formatShortDate(form.data)} · ${rotuloDoHorario(form.horario)}`,
+        ? `${capitalizar(diasDaGrade(analise.datas))}, ${rotuloDosHorarios(form.horarios)} · ${analise.datas.length} aulas`
+        : `${formatShortDate(form.data)} · ${rotuloDosHorarios(form.horarios)}`,
     ],
+    ...(ehGrade && excluidas.length > 0
+      ? ([["Sem laboratório em", formatDateList(excluidas)]] as [
+          string,
+          string,
+        ][])
+      : []),
     [
       "Laboratório",
       analise.lab
@@ -191,6 +227,10 @@ export function TelaNovaReserva() {
     ],
     ["Projetor", form.projetor ? "Sim" : "Não"],
     ["Softwares", form.softwares.length ? form.softwares.join(", ") : "Nenhum"],
+    [
+      "Internet bloqueada",
+      semInternet.length ? formatDateList(semInternet) : "Em nenhuma aula",
+    ],
   ];
 
   return (
@@ -280,47 +320,70 @@ export function TelaNovaReserva() {
             <Divisor titulo="Quando" />
             {ehGrade ? (
               <>
-                <div className="flex flex-wrap items-end gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <RotuloDeGrupo id="rotulo-dia">Dia da semana</RotuloDeGrupo>
-                    <div
-                      role="group"
-                      aria-labelledby="rotulo-dia"
-                      className="flex flex-wrap gap-2"
-                    >
-                      {DIAS.map((d) => (
+                <div className="flex flex-col gap-1.5">
+                  <RotuloDeGrupo id="rotulo-dia">Dias da semana</RotuloDeGrupo>
+                  <div
+                    role="group"
+                    aria-labelledby="rotulo-dia"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {DIAS.map((d) => {
+                      const ativo = form.diasDaSemana.includes(d);
+                      return (
                         <button
                           key={d}
                           type="button"
-                          aria-pressed={form.diaDaSemana === d}
+                          aria-pressed={ativo}
                           aria-label={`${WEEKDAYS_SHORT[d]}, ${WEEKDAYS_LONG[d]}`}
-                          onClick={() => mudar({ diaDaSemana: d })}
+                          onClick={() =>
+                            setForm((f) => ({
+                              ...f,
+                              ...alternarDiaDaSemana(f, d),
+                            }))
+                          }
                           className={cn(
                             "h-10 min-w-14 rounded-md border px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-brand-soft",
-                            form.diaDaSemana === d
+                            ativo
                               ? "border-ink bg-ink text-on-ink"
                               : "border-border-strong bg-surface text-ink hover:bg-surface-muted",
                           )}
                         >
                           {WEEKDAYS_SHORT[d]}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                  <Campo
-                    rotulo="Horário"
-                    htmlFor="horario"
-                    className="flex-[1_1_200px]"
-                  >
-                    <SeletorDeHorario
-                      valor={form.horario}
-                      onChange={(horario) => mudar({ horario })}
-                    />
-                  </Campo>
+                  <span className="text-body-sm text-ink-muted">
+                    Escolha mais de um se a turma usa o laboratório em dias
+                    diferentes.
+                  </span>
                 </div>
-                <p className="text-body-sm text-ink-muted" aria-live="polite">
-                  {periodo}
-                </p>
+                <SeletorDeHorarios
+                  valor={form.horarios}
+                  onAlternar={(h) =>
+                    setForm((f) => ({ ...f, ...alternarHorario(f, h) }))
+                  }
+                />
+                <div aria-live="polite" className="flex flex-col gap-1">
+                  <p className="text-body-sm text-ink-muted">{periodo}</p>
+                  {excluidas.length > 0 ? (
+                    <p className="text-body-sm text-ink-muted">
+                      Sem laboratório em {formatDateList(excluidas)}.{" "}
+                      <button
+                        type="button"
+                        className="rounded-sm font-medium text-brand underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand-soft"
+                        onClick={() => mudar({ datasExcluidas: [] })}
+                      >
+                        Devolver todas
+                      </button>
+                    </p>
+                  ) : form.diasDaSemana.length > 0 ? (
+                    <p className="text-body-sm text-ink-muted">
+                      Não vai usar o laboratório em alguma semana? Clique na
+                      data no calendário para tirá-la da grade.
+                    </p>
+                  ) : null}
+                </div>
               </>
             ) : (
               <div className="flex flex-wrap items-end gap-4">
@@ -355,18 +418,24 @@ export function TelaNovaReserva() {
                     </SelectContent>
                   </Select>
                 </Campo>
-                <Campo
-                  rotulo="Horário"
-                  htmlFor="horario"
-                  className="flex-[1_1_200px]"
-                >
-                  <SeletorDeHorario
-                    valor={form.horario}
-                    onChange={(horario) => mudar({ horario })}
-                  />
-                </Campo>
               </div>
             )}
+            {!ehGrade ? (
+              <SeletorDeHorarios
+                valor={form.horarios}
+                onAlternar={(h) =>
+                  setForm((f) => ({ ...f, ...alternarHorario(f, h) }))
+                }
+              />
+            ) : null}
+
+            {analise.datas.length > 0 && form.horarios.length > 0 ? (
+              <PlanejarAulas
+                datas={analise.datas}
+                plano={form.plano}
+                onMudar={mudarPlano}
+              />
+            ) : null}
 
             <Divisor titulo="Laboratório e preferências" />
             <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -535,15 +604,25 @@ export function TelaNovaReserva() {
               days={diasDoCalendario}
               offDates={dados.feriados}
               minDate={ehGrade ? inicio : datasAvulsas[0]}
+              maxDate={semestre.fim as DateKey}
               showCaption={false}
               onSelect={escolherNoCalendario}
               legend={[
                 { swatch: "has", label: "Suas aulas" },
-                { swatch: "selected", label: "Data escolhida" },
+                ...(ehGrade
+                  ? []
+                  : [{ swatch: "selected" as const, label: "Data escolhida" }]),
                 { swatch: "conflict", label: "Conflito" },
                 { swatch: "off", label: "Sem aula" },
               ]}
             />
+            {ehGrade ? (
+              <p className="text-body-sm text-ink-muted">
+                Clique numa aula para tirá-la da grade, ou num dia de outra
+                semana para acrescentar esse dia. O semestre termina em{" "}
+                {formatDayMonth(semestre.fim as DateKey)}.
+              </p>
+            ) : null}
 
             {analise.alternativas.length > 0 ? (
               <div className="flex flex-col gap-2">
@@ -602,6 +681,9 @@ export function TelaNovaReserva() {
               </div>
             ))}
           </dl>
+          <PlanoDasAulas
+            solicitacao={{ datas: analise.datas, planoDasAulas: plano }}
+          />
           <Alert variant="info" icon={Info}>
             <AlertDescription>
               O administrador recebe a solicitação e você é avisado por e-mail e
@@ -652,26 +734,117 @@ export function TelaNovaReserva() {
   );
 }
 
-function SeletorDeHorario({
+/** Um ou mais horários; seguidos, viram uma aula longa (ex.: 18h45–22h15). */
+function SeletorDeHorarios({
   valor,
-  onChange,
+  onAlternar,
 }: {
-  valor: number;
-  onChange: (horario: number) => void;
+  valor: number[];
+  onAlternar: (horario: number) => void;
 }) {
   return (
-    <Select value={String(valor)} onValueChange={(v) => onChange(Number(v))}>
-      <SelectTrigger id="horario">
-        <Clock aria-hidden="true" className="text-ink-muted" />
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
+    <div className="flex flex-col gap-1.5">
+      <RotuloDeGrupo id="rotulo-horarios">Horários</RotuloDeGrupo>
+      <ul aria-labelledby="rotulo-horarios" className="flex flex-wrap gap-2">
         {HORARIOS.map((_, i) => (
-          <SelectItem key={i} value={String(i)}>
-            {rotuloDoHorario(i)}
-          </SelectItem>
+          <li key={i}>
+            <ChipToggle ativo={valor.includes(i)} onClick={() => onAlternar(i)}>
+              {rotuloDoHorario(i)}
+            </ChipToggle>
+          </li>
         ))}
-      </SelectContent>
-    </Select>
+      </ul>
+      <span className="text-body-sm text-ink-muted" aria-live="polite">
+        {valor.length > 1
+          ? `Aula de ${rotuloDosHorarios(valor)}.`
+          : "Marque dois horários seguidos para uma aula longa, como 18h45–22h15."}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Plano opcional de cada aula, como a planilha de grade: título, objetivo e
+ * se é avaliação com a internet bloqueada.
+ */
+function PlanejarAulas({
+  datas,
+  plano,
+  onMudar,
+}: {
+  datas: DateKey[];
+  plano: Record<DateKey, PlanoDaAula>;
+  onMudar: (data: DateKey, mudancas: PlanoDaAula) => void;
+}) {
+  const preenchidas = planoDasDatas(plano, datas);
+  const total = Object.keys(preenchidas ?? {}).length;
+  const avaliacoes = datasSemInternet({ datas, planoDasAulas: preenchidas });
+
+  return (
+    <details className="group rounded-md border border-border">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 rounded-md p-3 outline-none focus-visible:ring-3 focus-visible:ring-brand-soft [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-2">
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 transition-transform group-open:rotate-90"
+          />
+          <span className="text-subtitle">Plano das aulas (opcional)</span>
+        </span>
+        <span className="text-body-sm text-ink-muted">
+          {total} de {datas.length} {datas.length === 1 ? "aula" : "aulas"}
+          {avaliacoes.length > 0 ? ` · ${avaliacoes.length} sem internet` : ""}
+        </span>
+      </summary>
+      <div className="flex flex-col border-t border-border px-3 pb-3">
+        <p className="py-2 text-body-sm text-ink-muted">
+          Ajuda o técnico a preparar o laboratório. Marque as avaliações para
+          ele bloquear a internet.
+        </p>
+        <ul className="flex flex-col">
+          {datas.map((data) => {
+            const aula = plano[data] ?? {};
+            const rotulo = formatShortDate(data);
+            return (
+              <li
+                key={data}
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border py-3 first:border-t-0"
+              >
+                <span className="w-24 flex-none text-sm font-medium">
+                  {rotulo}
+                </span>
+                <Input
+                  aria-label={`Título da aula de ${rotulo}`}
+                  placeholder="Título da aula"
+                  value={aula.titulo ?? ""}
+                  onChange={(e) => onMudar(data, { titulo: e.target.value })}
+                  className="min-w-0 flex-[1_1_180px]"
+                />
+                <Input
+                  aria-label={`Objetivo da aula de ${rotulo}`}
+                  placeholder="Objetivo"
+                  value={aula.objetivo ?? ""}
+                  onChange={(e) => onMudar(data, { objetivo: e.target.value })}
+                  className="min-w-0 flex-[1_1_180px]"
+                />
+                <label className="flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap">
+                  <Checkbox
+                    checked={!!aula.semInternet}
+                    onCheckedChange={(v) =>
+                      onMudar(data, { semInternet: v === true })
+                    }
+                    aria-label={`Avaliação sem internet em ${rotulo}`}
+                  />
+                  <WifiOff
+                    aria-hidden="true"
+                    className="size-4 text-ink-muted"
+                  />
+                  Avaliação
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </details>
   );
 }

@@ -25,6 +25,7 @@ Roteiro para mostrar o projeto em uns 10 minutos. Tudo é demonstração: os dad
 - [ ] **Laboratórios**: filtre por software, alterne Cards e Lista, abra o **Lab 03** e clique nos horários e na visão Mês.
 - [ ] **Prancheta**: mude o horário, desmarque o projetor e troque o número de alunos; clique em Solicitar.
 - [ ] **Nova reserva**: o Lab 03 já aparece em **conflito** (18 e 25 nov). Use "Usar este" em uma alternativa, continue para a revisão e envie.
+- [ ] Mostre o que substitui a planilha de grade: marque **Ter** e **Qui** e os horários **18h45** e **20h35** (aula de 18h45–22h15), clique numa data no calendário para tirá-la da grade e abra **Plano das aulas** para marcar uma avaliação sem internet.
 - [ ] **Minhas reservas**: a solicitação nova está no topo, Pendente. Abra Engenharia de Software e cancele uma aula; mostre a Oficina de Git de sexta, bloqueada pela regra das **24 horas**.
 
 ### 3. Administrador (3 min)

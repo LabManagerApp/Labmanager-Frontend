@@ -296,6 +296,7 @@ export function TelaPrancheta({ podeSolicitar }: { podeSolicitar: boolean }) {
             selected={dia}
             offDates={dados.feriados}
             minDate="2026-11-09"
+            maxDate={dias.at(-1)}
             showCaption={false}
             onSelect={(d) => dias.includes(d) && setDia(d)}
             legend={[

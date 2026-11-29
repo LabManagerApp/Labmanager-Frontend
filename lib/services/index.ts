@@ -16,7 +16,7 @@ import {
   statusDoLaboratorio,
 } from "@/lib/domain/agenda";
 import { diasLetivos } from "@/lib/domain/disponibilidade";
-import { horarioAtual } from "@/lib/domain/horarios";
+import { horarioAtual, primeiroHorario } from "@/lib/domain/horarios";
 import { justificativaValida, podeCancelarAula } from "@/lib/domain/regras";
 import type { DadosAgenda, HorarioId, Perfil } from "@/lib/domain/tipos";
 import {
@@ -226,7 +226,7 @@ export function useAcoes() {
       },
       cancelarAula(solicitacaoId: string, aula: DateKey) {
         const s = estado.solicitacoes.find((x) => x.id === solicitacaoId);
-        if (s && !podeCancelarAula(agora, aula, s.horario)) {
+        if (s && !podeCancelarAula(agora, aula, primeiroHorario(s.horarios))) {
           throw new Error(
             "Faltam menos de 24 horas para esta reserva. Fale com o administrador para cancelar.",
           );

@@ -8,6 +8,7 @@ import { cn } from "cn";
 
 import { iniciais } from "@/components/app/navegacao";
 import { Campo, InputComIcone } from "@/components/campo";
+import { PlanoDasAulas } from "@/components/plano-das-aulas";
 import { SegmentedControl } from "@/components/segmented-control";
 import { StatusBadge, type Status } from "@/components/status-badge";
 import {
@@ -30,11 +31,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDayMonth } from "@/lib/date";
+import { formatDateList, formatDayMonth } from "@/lib/date";
 import {
   quandoDaSolicitacao,
   periodoDaSolicitacao,
 } from "@/lib/domain/minhas-reservas";
+import { datasSemInternet } from "@/lib/domain/plano";
 import { justificativaValida, MINIMO_JUSTIFICATIVA } from "@/lib/domain/regras";
 import {
   ABAS_DA_FILA,
@@ -321,6 +323,9 @@ function Analise({
     ],
     ["Preferências", preferenciasDaSolicitacao(dados, s)],
   ];
+  const semInternet = datasSemInternet(s);
+  if (semInternet.length > 0)
+    linhas.push(["Internet bloqueada", formatDateList(semInternet)]);
 
   return (
     <>
@@ -351,12 +356,21 @@ function Analise({
         ))}
       </dl>
 
+      <PlanoDasAulas solicitacao={s} />
+
       {pendente ? (
         <>
           <div className="flex flex-col gap-2">
             <h3 id="atribuir" className="text-subtitle">
               Atribuir laboratório
             </h3>
+            {opcoes.length === 0 ? (
+              <p className="text-body-sm text-ink-muted">
+                Nenhum laboratório comporta a turma e está livre em todas as
+                datas e horários. Negue com uma justificativa ou combine outro
+                horário com o professor.
+              </p>
+            ) : null}
             <RadioGroup.Root
               aria-labelledby="atribuir"
               value={escolhido ?? ""}

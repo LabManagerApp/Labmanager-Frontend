@@ -11,7 +11,7 @@ import { Chip, StatusBadge } from "@/components/status-badge";
  */
 export type LabAvailability = {
   state: "livre" | "ocupado" | "manutencao";
-  /** "Livre até 20h50", "Estrutura de Dados · Prof. Paulo Nogueira · até 20h40"… */
+  /** "Livre até 20h35", "Estrutura de Dados · Prof. Paulo Nogueira · até 20h25"… */
   detail: string;
 };
 

@@ -11,7 +11,7 @@ import {
 } from "@/lib/date";
 
 import { nomeDoUsuario } from "./agenda";
-import { rotuloDoHorario } from "./horarios";
+import { primeiroHorario, rotuloDosHorarios } from "./horarios";
 import { podeCancelarAula, restantesDa } from "./regras";
 import type {
   Agora,
@@ -62,13 +62,25 @@ function capitalizar(texto: string) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-/** "Quartas, 19h00–20h40" (grade) ou "Seg, 23 nov · 15h20–17h00" (avulsa). */
+/** "terças e quintas", a partir das datas de uma grade. */
+export function diasDaGrade(datas: DateKey[]): string {
+  const dias = Array.from(new Set(datas.map(weekdayIndex)))
+    .sort((a, b) => a - b)
+    .map((d) => `${WEEKDAYS_LONG[d]}s`);
+  return dias.length > 1
+    ? `${dias.slice(0, -1).join(", ")} e ${dias.at(-1)}`
+    : (dias[0] ?? "");
+}
+
+/**
+ * "Quartas, 18h45–20h25", "Terças e quintas, 18h45–22h15" (grade) ou
+ * "Seg, 23 nov · 15h20–17h00" (avulsa).
+ */
 export function quandoDaSolicitacao(s: Solicitacao): string {
   if (s.tipo === "avulsa") {
-    return `${formatShortDate(s.datas[0])} · ${rotuloDoHorario(s.horario)}`;
+    return `${formatShortDate(s.datas[0])} · ${rotuloDosHorarios(s.horarios)}`;
   }
-  const dia = WEEKDAYS_LONG[weekdayIndex(s.datas[0])];
-  return `${capitalizar(dia)}s, ${rotuloDoHorario(s.horario)}`;
+  return `${capitalizar(diasDaGrade(s.datas))}, ${rotuloDosHorarios(s.horarios)}`;
 }
 
 /** "05 ago a 09 dez" (grade) ou "Data única". */
@@ -122,7 +134,7 @@ export function opcoesDeCancelamento(
   const restantes =
     s.status === "aprovada" ? restantesDa(s, canceladas, agora) : [];
   const cancelaveis = restantes.filter((d) =>
-    podeCancelarAula(agora, d, s.horario),
+    podeCancelarAula(agora, d, primeiroHorario(s.horarios)),
   );
   return {
     restantes,

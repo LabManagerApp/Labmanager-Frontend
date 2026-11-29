@@ -64,7 +64,7 @@ describe("atribuição", () => {
   });
 
   it("grade: conflito em N de M datas e 'Livre nas N datas'", () => {
-    const opcoes = opcoesDeAtribuicao(dados, s("r4")); // Segurança de Redes, terças 20h50, 30 alunos
+    const opcoes = opcoesDeAtribuicao(dados, s("r4")); // Segurança de Redes, terças 20h35, 30 alunos
     expect(opcoes[0].detalhe).toBe(
       "Preferência do professor · Ocupado por Redes de Computadores em 4 de 4 datas",
     );

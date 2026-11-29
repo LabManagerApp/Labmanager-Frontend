@@ -88,7 +88,7 @@ export function DatePickerDemo() {
         aria-live="polite"
         className="flex flex-wrap items-center gap-2 text-body-sm"
       >
-        Lab 03 · {formatShortDate(date)} · 20h50–22h30
+        Lab 03 · {formatShortDate(date)} · 20h35–22h15
         <StatusBadge status={conflict ? "conflito" : "livre"} />
       </p>
     </div>

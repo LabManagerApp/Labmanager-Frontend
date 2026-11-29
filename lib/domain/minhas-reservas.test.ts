@@ -40,7 +40,7 @@ describe("lista", () => {
   });
 
   it("quando e período como no protótipo", () => {
-    expect(quandoDaSolicitacao(s("r9"))).toBe("Quartas, 19h00–20h40");
+    expect(quandoDaSolicitacao(s("r9"))).toBe("Quartas, 18h45–20h25");
     expect(periodoDaSolicitacao(s("r9"))).toBe("05 ago a 09 dez");
     expect(quandoDaSolicitacao(s("r5"))).toBe("Seg, 23 nov · 15h20–17h00");
     expect(periodoDaSolicitacao(s("r5"))).toBe("Data única");
@@ -85,7 +85,7 @@ describe("opções de cancelamento (24 horas)", () => {
     expect(o.cancelaveis).toHaveLength(3);
   });
 
-  it("a Oficina de Git de sexta, 19h00 (exatas 24 horas) está bloqueada", () => {
+  it("a Oficina de Git de sexta, 18h45 (menos de 24 horas) está bloqueada", () => {
     const o = opcoesDeCancelamento(dados, s("r10"), AGORA);
     expect(o.umaAula).toBeNull();
     expect(o.foraDoPrazo).toEqual(["2026-11-13"]);

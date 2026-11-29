@@ -14,7 +14,7 @@ const dados = dadosIniciais();
 const agora = horarioAtual(AGORA)!; // 19h00
 
 describe("horário atual", () => {
-  it("quinta, 12 nov, 19h00 é o horário das 19h00–20h40", () => {
+  it("quinta, 12 nov, 19h00 é o horário das 18h45–20h25", () => {
     expect(agora).toBe(4);
     expect(horarioAtual({ data: "2026-11-12", hora: "12:00" })).toBeNull();
   });
@@ -80,10 +80,10 @@ describe("status do laboratório agora", () => {
 
   it("descreve livre, ocupado e manutenção como no protótipo", () => {
     expect(status("lab-03").detalhe).toBe("Livre o resto do dia");
-    expect(status("lab-05").detalhe).toBe("Livre até 20h50");
+    expect(status("lab-05").detalhe).toBe("Livre até 20h35");
     expect(status("lab-01")).toMatchObject({
       estado: "ocupado",
-      detalhe: "Estrutura de Dados · Prof. Paulo Nogueira · até 20h40",
+      detalhe: "Estrutura de Dados · Prof. Paulo Nogueira · até 20h25",
     });
     expect(status("lab-06")).toMatchObject({
       estado: "manutencao",
@@ -107,7 +107,7 @@ describe("eventos da semana", () => {
   });
 
   it("não mostra pendente onde o laboratório já está ocupado", () => {
-    // r2 pede o Lab 01 na quinta, 19 nov, às 19h00: Estrutura de Dados.
+    // r2 pede o Lab 01 na quinta, 19 nov, às 18h45: Estrutura de Dados.
     const eventos = eventosDoLaboratorio(dados, "lab-01", ["2026-11-19"]);
     expect(eventos.filter((e) => e.tipo === "pendente")).toHaveLength(0);
   });
