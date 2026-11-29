@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" font-family="Arial, Helvetica, sans-serif">
+  <title>Arquitetura da solução do LabManager</title>
+  <desc>Arquitetura cliente-servidor com padrão MVC. Navegadores dos quatro perfis acessam por HTTPS um servidor Next.js em container Docker, organizado em View (páginas React), Controller (API REST e controle de acesso) e Model (regras de negócio e Prisma ORM), que grava no PostgreSQL e se comunica com o e-mail institucional. Login institucional e sistema acadêmico são integrações futuras.</desc>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+
+  <text x="40" y="46" font-size="24" font-weight="bold" fill="#0f172a">Arquitetura da solução — LabManager</text>
+  <text x="40" y="72" font-size="15" fill="#475569">Cliente-servidor com padrão MVC, comunicação por API REST (RNF-005)</text>
+
+  <!-- Clientes -->
+  <rect x="40" y="110" width="220" height="330" rx="14" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="150" y="140" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">Clientes</text>
+  <text x="150" y="160" font-size="12" fill="#475569" text-anchor="middle">Navegador, desktop e celular</text>
+  <g font-size="14" fill="#0f172a" text-anchor="middle">
+    <rect x="64" y="180" width="172" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="150" y="207">Aluno</text>
+    <rect x="64" y="234" width="172" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="150" y="261">Professor</text>
+    <rect x="64" y="288" width="172" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="150" y="315">Coordenação</text>
+    <rect x="64" y="342" width="172" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="150" y="369">Administrador</text>
+  </g>
+  <text x="150" y="420" font-size="12" fill="#475569" text-anchor="middle">Responsivo: 320, 768 e 1024 px</text>
+
+  <!-- Servidor de aplicação -->
+  <rect x="320" y="110" width="560" height="560" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="344" y="140" font-size="16" font-weight="bold" fill="#1e3a8a">Servidor de aplicação</text>
+  <text x="344" y="160" font-size="12" fill="#1e40af">Next.js 16 + TypeScript sobre Node.js 22 LTS, em container Docker</text>
+
+  <!-- View -->
+  <rect x="344" y="180" width="512" height="110" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="364" y="208" font-size="15" font-weight="bold" fill="#0f172a">View · páginas React (App Router)</text>
+  <text x="364" y="232" font-size="13" fill="#334155">Telas de cada perfil: disponibilidade, Nova reserva, Minhas reservas,</text>
+  <text x="364" y="252" font-size="13" fill="#334155">Solicitações, Painel, Relatórios e Gestão. Tailwind CSS + shadcn/ui.</text>
+  <rect x="756" y="196" width="84" height="24" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="798" y="213" font-size="12" font-weight="bold" fill="#166534" text-anchor="middle">pronto</text>
+
+  <!-- Controller -->
+  <rect x="344" y="310" width="512" height="110" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="364" y="338" font-size="15" font-weight="bold" fill="#0f172a">Controller · API REST e controle de acesso</text>
+  <text x="364" y="362" font-size="13" fill="#334155">Route Handlers (/api), proxy.ts com RBAC por perfil, validação</text>
+  <text x="364" y="382" font-size="13" fill="#334155">no servidor (RNF-002), documentação em OpenAPI 3.0.</text>
+  <rect x="756" y="326" width="84" height="24" rx="12" fill="#fef9c3" stroke="#ca8a04"/>
+  <text x="798" y="343" font-size="12" font-weight="bold" fill="#854d0e" text-anchor="middle">parcial</text>
+
+  <!-- Model -->
+  <rect x="344" y="440" width="512" height="206" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="364" y="468" font-size="15" font-weight="bold" fill="#0f172a">Model · regras de negócio (lib/domain)</text>
+  <text x="364" y="492" font-size="13" fill="#334155">Conflito de horário, grade semanal, prazo de 24 horas, cancelamento,</text>
+  <text x="364" y="512" font-size="13" fill="#334155">calendário e histórico de cada pedido. Funções puras, testadas com Jest.</text>
+  <rect x="756" y="456" width="84" height="24" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="798" y="473" font-size="12" font-weight="bold" fill="#166534" text-anchor="middle">pronto</text>
+  <rect x="364" y="532" width="472" height="94" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+  <text x="384" y="560" font-size="14" font-weight="bold" fill="#0f172a">Prisma ORM · acesso aos dados</text>
+  <text x="384" y="582" font-size="13" fill="#334155">Tipos gerados do schema, migrations versionadas e</text>
+  <text x="384" y="602" font-size="13" fill="#334155">transações com bloqueio contra reserva dupla (RNF-001).</text>
+  <rect x="736" y="546" width="84" height="24" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="778" y="563" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">a fazer</text>
+
+  <!-- Externos -->
+  <rect x="940" y="110" width="220" height="90" rx="12" fill="#ffffff" stroke="#64748b"/>
+  <text x="1050" y="146" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle">E-mail institucional</text>
+  <text x="1050" y="168" font-size="12" fill="#475569" text-anchor="middle">SMTP · notificações (RF-008)</text>
+
+  <rect x="940" y="230" width="220" height="90" rx="12" fill="#ffffff" stroke="#64748b" stroke-dasharray="6 4"/>
+  <text x="1050" y="266" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle">Login institucional</text>
+  <text x="1050" y="288" font-size="12" fill="#475569" text-anchor="middle">SSO da UniSantos · futuro</text>
+
+  <rect x="940" y="440" width="220" height="130" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+  <text x="1050" y="478" font-size="16" font-weight="bold" fill="#164e63" text-anchor="middle">PostgreSQL</text>
+  <text x="1050" y="502" font-size="12" fill="#155e75" text-anchor="middle">Laboratórios, usuários,</text>
+  <text x="1050" y="520" font-size="12" fill="#155e75" text-anchor="middle">solicitações, reservas</text>
+  <text x="1050" y="538" font-size="12" fill="#155e75" text-anchor="middle">e log de auditoria</text>
+
+  <rect x="940" y="600" width="220" height="70" rx="12" fill="#ffffff" stroke="#64748b" stroke-dasharray="6 4"/>
+  <text x="1050" y="630" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle">Sistema acadêmico</text>
+  <text x="1050" y="652" font-size="12" fill="#475569" text-anchor="middle">Integração futura</text>
+
+  <!-- Setas -->
+  <g stroke="#475569" stroke-width="1.6" fill="none">
+    <line x1="260" y1="235" x2="342" y2="235" marker-end="url(#seta)"/>
+    <line x1="600" y1="290" x2="600" y2="308" marker-end="url(#seta)"/>
+    <line x1="600" y1="420" x2="600" y2="438" marker-end="url(#seta)"/>
+    <line x1="836" y1="579" x2="938" y2="530" marker-end="url(#seta)"/>
+    <path d="M856 345 L900 345 L900 155 L938 155" marker-end="url(#seta)"/>
+    <path d="M900 275 L938 275" stroke-dasharray="6 4" marker-end="url(#seta)"/>
+    <path d="M856 635 L938 635" stroke-dasharray="6 4" marker-end="url(#seta)"/>
+  </g>
+  <text x="270" y="226" font-size="12" fill="#475569">HTTPS</text>
+
+  <!-- Legenda -->
+  <g font-size="13" fill="#334155">
+    <rect x="40" y="712" width="84" height="24" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="82" y="729" font-size="12" font-weight="bold" fill="#166534" text-anchor="middle">pronto</text>
+    <text x="134" y="729">Já existe nesta entrega (front-end com dados simulados)</text>
+    <rect x="530" y="712" width="84" height="24" rx="12" fill="#fef9c3" stroke="#ca8a04"/>
+    <text x="572" y="729" font-size="12" font-weight="bold" fill="#854d0e" text-anchor="middle">parcial</text>
+    <text x="624" y="729">RBAC no proxy e API só de leitura</text>
+    <rect x="40" y="748" width="84" height="24" rx="12" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="82" y="765" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">a fazer</text>
+    <text x="134" y="765">Próxima fase (back-end e banco)</text>
+    <line x1="530" y1="760" x2="610" y2="760" stroke="#475569" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="624" y="765">Integração futura, fora do escopo atual</text>
+  </g>
+</svg>
