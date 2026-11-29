@@ -29,6 +29,10 @@ describe("acesso por perfil", () => {
     );
     expect(podeAcessar("coordenador", "/reservas/nova")).toBe(false);
     expect(podeAcessar("admin", "/admin/gestao/laboratorios")).toBe(true);
+    for (const aba of ["calendario", "usuarios"]) {
+      expect(podeAcessar("coordenador", `/admin/gestao/${aba}`)).toBe(false);
+      expect(podeAcessar("admin", `/admin/gestao/${aba}`)).toBe(true);
+    }
     expect(decidirAcesso("/admin/gestao/laboratorios", "coordenador")).toEqual({
       tipo: "redirecionar",
       para: "/admin",

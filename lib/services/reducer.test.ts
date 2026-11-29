@@ -470,3 +470,26 @@ describe("calendário do semestre", () => {
     expect(estado.semestre.prazoGrade).toBe("2026-11-10");
   });
 });
+
+describe("salvar usuário", () => {
+  it("cadastra um usuário novo e desativa outro", () => {
+    const inicial = estadoInicial();
+    const paulo = inicial.usuarios.find((u) => u.id === "paulo-nogueira")!;
+    const estado = aplicar(
+      {
+        tipo: "salvarUsuario",
+        usuario: {
+          id: "ana-prado",
+          nome: "Ana Prado",
+          email: "ana.prado@unisantos.br",
+          perfil: "professor",
+        },
+      },
+      { tipo: "salvarUsuario", usuario: { ...paulo, ativo: false } },
+    );
+    expect(estado.usuarios).toHaveLength(inicial.usuarios.length + 1);
+    expect(estado.usuarios.find((u) => u.id === "paulo-nogueira")?.ativo).toBe(
+      false,
+    );
+  });
+});

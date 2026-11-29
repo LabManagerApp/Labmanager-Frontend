@@ -28,6 +28,8 @@ export type Usuario = {
   perfil: Perfil;
   /** Como aparece no menu do usuário: "Professora", "Aluna · SI"… */
   cargo?: string;
+  /** Desativado pelo administrador: perde o acesso. Ausente = ativo. */
+  ativo?: boolean;
 };
 
 export type Laboratorio = {

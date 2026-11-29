@@ -15,6 +15,7 @@ import type {
   Agora,
   Laboratorio,
   PeriodoSemAula,
+  Usuario,
   Semestre,
   NovaSolicitacao,
   EventoHistorico,
@@ -32,6 +33,8 @@ export type Acao =
   | { tipo: "restaurar" }
   | { tipo: "marcarNotificacoesLidas"; perfil: Perfil }
   | { tipo: "salvarSemestre"; semestre: Semestre }
+  /** Cadastra (id novo) ou atualiza (id existente) um usuário. */
+  | { tipo: "salvarUsuario"; usuario: Usuario }
   | { tipo: "adicionarPeriodoSemAula"; periodo: PeriodoSemAula }
   | { tipo: "removerPeriodoSemAula"; id: string }
   /** Cadastra (id novo) ou atualiza (id existente) um laboratório. */
@@ -136,6 +139,18 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
   switch (acao.tipo) {
     case "carregar":
       return acao.estado;
+
+    case "salvarUsuario": {
+      const existe = estado.usuarios.some((u) => u.id === acao.usuario.id);
+      return {
+        ...estado,
+        usuarios: existe
+          ? estado.usuarios.map((u) =>
+              u.id === acao.usuario.id ? acao.usuario : u,
+            )
+          : [...estado.usuarios, acao.usuario],
+      };
+    }
 
     case "salvarSemestre":
       return { ...estado, semestre: acao.semestre };

@@ -11,6 +11,7 @@ import { cn } from "cn";
 const ABAS = [
   { href: "/admin/gestao/laboratorios", rotulo: "Laboratórios" },
   { href: "/admin/gestao/calendario", rotulo: "Calendário do semestre" },
+  { href: "/admin/gestao/usuarios", rotulo: "Usuários" },
 ];
 
 export function AbasDaGestao() {
