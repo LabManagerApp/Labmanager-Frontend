@@ -167,7 +167,7 @@ export function TelaNovaReserva() {
 
   function enviar() {
     acoes.criarSolicitacao(montarSolicitacao(form, analise, professor.id));
-    toast("Solicitação enviada ao administrador");
+    toast("Solicitação enviada à coordenação");
     setEtapa(2);
   }
 
@@ -223,7 +223,7 @@ export function TelaNovaReserva() {
       "Laboratório",
       analise.lab
         ? `${analise.lab.nome} · ${analise.lab.local}`
-        : "A definir pelo administrador",
+        : "A definir pela coordenação",
     ],
     ["Projetor", form.projetor ? "Sim" : "Não"],
     ["Softwares", form.softwares.length ? form.softwares.join(", ") : "Nenhum"],
@@ -246,7 +246,7 @@ export function TelaNovaReserva() {
       <div>
         <h1 className="text-page-title">Nova reserva</h1>
         <p className="mt-1 text-ink-muted">
-          O sistema verifica conflitos antes de enviar ao administrador.
+          O sistema verifica conflitos antes de enviar à coordenação.
         </p>
       </div>
 
@@ -443,7 +443,7 @@ export function TelaNovaReserva() {
                 <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1.5">
                   <RotuloDeGrupo>Laboratório</RotuloDeGrupo>
                   <p className="flex h-11 items-center rounded-md bg-surface-muted px-3 text-ink-muted">
-                    Escolhido pelo administrador
+                    Escolhido pela coordenação
                   </p>
                 </div>
               ) : (
@@ -486,7 +486,7 @@ export function TelaNovaReserva() {
                       mudar({ administradorEscolhe: v === true })
                     }
                   />
-                  Deixar o administrador escolher
+                  Deixar a coordenação escolher
                 </label>
               </div>
             </div>
@@ -551,9 +551,9 @@ export function TelaNovaReserva() {
             ) : null}
             {form.administradorEscolhe ? (
               <Alert variant="info">
-                <AlertTitle>Escolha do administrador</AlertTitle>
+                <AlertTitle>Escolha da coordenação</AlertTitle>
                 <AlertDescription>
-                  Ele vai atribuir um laboratório livre que comporte a turma.
+                  Ela vai atribuir um laboratório livre que comporte a turma.
                 </AlertDescription>
               </Alert>
             ) : null}
@@ -686,7 +686,7 @@ export function TelaNovaReserva() {
           />
           <Alert variant="info" icon={Info}>
             <AlertDescription>
-              O administrador recebe a solicitação e você é avisado por e-mail e
+              A coordenação recebe a solicitação e você é avisado por e-mail e
               aqui no sistema quando ela for respondida.
             </AlertDescription>
           </Alert>
@@ -718,7 +718,7 @@ export function TelaNovaReserva() {
           </h2>
           <p className="max-w-md text-ink-muted">
             {form.disciplina.trim()} foi enviada com status Pendente. Você será
-            avisado quando o administrador aprovar ou negar.
+            avisado quando a coordenação aprovar ou negar.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button asChild>

@@ -251,7 +251,7 @@ export function useAcoes(gestor: PerfilGestor = "admin") {
         const s = estado.solicitacoes.find((x) => x.id === solicitacaoId);
         if (s && !podeCancelarAula(agora, aula, primeiroHorario(s.horarios))) {
           throw new Error(
-            "Faltam menos de 24 horas para esta reserva. Fale com o administrador para cancelar.",
+            "Faltam menos de 24 horas para esta reserva. Fale com a coordenação para cancelar.",
           );
         }
         dispatch({
@@ -260,6 +260,24 @@ export function useAcoes(gestor: PerfilGestor = "admin") {
           aula,
           agora,
           autorId: USUARIO_DEMO.professor,
+        });
+      },
+      /** Coordenação ou administrador cancela aulas, sem o prazo de 24 horas. */
+      cancelarPelaGestao(
+        solicitacaoId: string,
+        aulas: DateKey[],
+        justificativa: string,
+      ) {
+        if (!justificativaValida(justificativa)) {
+          throw new Error("Escreva pelo menos 20 caracteres de justificativa.");
+        }
+        dispatch({
+          tipo: "cancelarPelaGestao",
+          solicitacaoId,
+          aulas,
+          justificativa,
+          agora,
+          autorId: USUARIO_DEMO[gestor],
         });
       },
       cancelarAulasRestantes(solicitacaoId: string) {

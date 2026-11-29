@@ -444,7 +444,7 @@ export default function DesignSystemPage() {
               <Input
                 id="ds-off"
                 disabled
-                defaultValue="Definido pelo administrador"
+                defaultValue="Definido pela coordenação"
               />
             </Campo>
           </div>
@@ -607,8 +607,8 @@ export default function DesignSystemPage() {
             <Alert variant="warning" role="note">
               <AlertTitle>Fora do prazo de cancelamento</AlertTitle>
               <AlertDescription>
-                Faltam menos de 24 horas para esta reserva. Fale com o
-                administrador para cancelar.
+                Faltam menos de 24 horas para esta reserva. Fale com a
+                coordenação para cancelar.
               </AlertDescription>
             </Alert>
             <Alert variant="success" role="note">

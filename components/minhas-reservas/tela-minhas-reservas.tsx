@@ -297,7 +297,7 @@ function Detalhe({
     ],
     solicitacao: [
       "Cancelar esta solicitação?",
-      "O administrador não vai mais analisar este pedido.",
+      "A coordenação não vai mais analisar este pedido.",
     ],
   };
 
@@ -349,7 +349,7 @@ function Detalhe({
         <StatTile
           label="Laboratório"
           value={lab?.nome ?? "A definir"}
-          complement={lab ? lab.local : "pelo administrador"}
+          complement={lab ? lab.local : "pela coordenação"}
         />
       </div>
 
@@ -410,15 +410,15 @@ function Detalhe({
           <AlertTitle>Fora do prazo de cancelamento</AlertTitle>
           <AlertDescription>
             {ehGrade
-              ? `Faltam menos de 24 horas para a aula de ${opcoes.foraDoPrazo.map(formatDayMonth).join(", ")}. Fale com o administrador para cancelar.`
-              : "Faltam menos de 24 horas para esta reserva. Fale com o administrador para cancelar."}
+              ? `Faltam menos de 24 horas para a aula de ${opcoes.foraDoPrazo.map(formatDayMonth).join(", ")}. Fale com a coordenação para cancelar.`
+              : "Faltam menos de 24 horas para esta reserva. Fale com a coordenação para cancelar."}
           </AlertDescription>
         </Alert>
       ) : null}
 
       {s.status === "pendente" ? (
         <Alert variant="info">
-          <AlertTitle>Aguardando o administrador</AlertTitle>
+          <AlertTitle>Aguardando a coordenação</AlertTitle>
           <AlertDescription>
             Você será avisado quando a solicitação for respondida.
           </AlertDescription>

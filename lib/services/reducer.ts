@@ -63,6 +63,18 @@ export type Acao =
       agora: Agora;
       autorId: string;
     }
+  /**
+   * Coordenação ou administrador cancela aulas de uma reserva aprovada:
+   * sem o prazo de 24 horas, mas com justificativa.
+   */
+  | {
+      tipo: "cancelarPelaGestao";
+      solicitacaoId: string;
+      aulas: DateKey[];
+      justificativa: string;
+      agora: Agora;
+      autorId: string;
+    }
   | {
       tipo: "cancelarAulasRestantes";
       solicitacaoId: string;
@@ -249,6 +261,42 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
               acabou && s.tipo === "avulsa"
                 ? "Reserva cancelada"
                 : `Aula de ${formatDayMonth(acao.aula)} cancelada`,
+            autorId: acao.autorId,
+          },
+        ),
+      );
+    }
+
+    case "cancelarPelaGestao": {
+      const s = estado.solicitacoes.find((x) => x.id === acao.solicitacaoId);
+      if (!s || s.status !== "aprovada") return estado;
+      if (!justificativaValida(acao.justificativa)) return estado;
+      const jaCanceladas = reservaDa(estado, s.id)?.datasCanceladas ?? [];
+      const restantes = restantesDa(s, jaCanceladas, acao.agora);
+      const aCancelar = acao.aulas.filter((d) => restantes.includes(d));
+      if (aCancelar.length === 0) return estado;
+      const acabou = aCancelar.length === restantes.length;
+      const motivo = acao.justificativa.trim();
+      const comReserva = atualizarReservaDa(estado, s.id, (r) => ({
+        ...r,
+        datasCanceladas: Array.from(
+          new Set([...r.datasCanceladas, ...aCancelar]),
+        ),
+      }));
+      const oQue =
+        acabou && s.tipo === "avulsa"
+          ? "Reserva cancelada"
+          : acabou && aCancelar.length > 1
+            ? "Aulas restantes canceladas"
+            : aCancelar.length === 1
+              ? `Aula de ${formatDayMonth(aCancelar[0])} cancelada`
+              : `${aCancelar.length} aulas canceladas`;
+      return atualizarSolicitacao(comReserva, s.id, (x) =>
+        comEvento(
+          { ...x, status: acabou ? "cancelada" : x.status },
+          {
+            data: acao.agora.data,
+            texto: `${oQue}: ${motivo}`,
             autorId: acao.autorId,
           },
         ),
