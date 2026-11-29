@@ -165,6 +165,8 @@ Nenhuma tela tem rolagem horizontal em 320px, 768px e 1024px. Os testes automati
 
 Para apresentar o projeto, use o [checklist de apresentação](docs/checklist-de-apresentacao.md).
 
+A arquitetura da solução, a topologia de infraestrutura sugerida e a organização do código estão em [docs/arquitetura.md](docs/arquitetura.md), com os diagramas em `docs/diagramas/` (SVG e PNG).
+
 ## Como contribuir
 
 - **Branches.** Git Flow simplificado: `main` (produção), `develop` (integração) e uma `feature/<nome>` por entrega, criada a partir de `develop`.
