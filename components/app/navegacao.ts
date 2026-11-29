@@ -41,10 +41,18 @@ export const NAVEGACAO: Record<Perfil, ItemDeNavegacao[]> = {
       icone: CalendarCheck,
     },
   ],
-  admin: [
+  coordenador: [
     { href: "/admin", rotulo: "Painel", icone: LayoutGrid, exato: true },
     { href: "/admin/solicitacoes", rotulo: "Solicitações", icone: Inbox },
     { href: "/laboratorios", rotulo: "Laboratórios", icone: Monitor },
+    { href: "/prancheta", rotulo: "Prancheta", icone: ClipboardList },
+    { href: "/admin/relatorios", rotulo: "Relatórios", icone: ChartColumn },
+  ],
+  admin: [
+    { href: "/admin", rotulo: "Painel", icone: LayoutGrid, exato: true },
+    { href: "/admin/solicitacoes", rotulo: "Solicitações", icone: Inbox },
+    // O administrador vê os laboratórios pela tela de gestão (cadastro e edição).
+    { href: "/admin/laboratorios", rotulo: "Laboratórios", icone: Monitor },
     { href: "/prancheta", rotulo: "Prancheta", icone: ClipboardList },
     { href: "/admin/relatorios", rotulo: "Relatórios", icone: ChartColumn },
   ],

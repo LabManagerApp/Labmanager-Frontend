@@ -7,7 +7,7 @@ import type { DadosAgenda, Perfil } from "@/lib/domain/tipos";
 import { dadosIniciais } from "@/lib/mocks";
 
 /** Sobe a cada mudança no formato dos dados; o estado salvo antigo é descartado. */
-export const VERSAO_DO_ESTADO = 3;
+export const VERSAO_DO_ESTADO = 4;
 export const CHAVE_DO_ESTADO = "labmanager:demo";
 
 export type EstadoDemo = DadosAgenda & {

@@ -221,6 +221,43 @@ describe("criar solicitação", () => {
   });
 });
 
+describe("salvar laboratório", () => {
+  it("cadastra um laboratório novo e edita um existente", () => {
+    const inicial = estadoInicial();
+    const lab03 = inicial.laboratorios.find((l) => l.id === "lab-03")!;
+    const estado = aplicar(
+      {
+        tipo: "salvarLaboratorio",
+        laboratorio: {
+          id: "lab-09",
+          nome: "Lab 09",
+          bloco: "Bloco D",
+          local: "Bloco D, 1º andar",
+          capacidade: 32,
+          projetor: false,
+          softwares: ["VS Code"],
+        },
+      },
+      {
+        tipo: "salvarLaboratorio",
+        laboratorio: {
+          ...lab03,
+          capacidade: 44,
+          manutencao: { inicio: "2026-11-18", fim: "2026-11-18" },
+        },
+      },
+    );
+    expect(estado.laboratorios).toHaveLength(inicial.laboratorios.length + 1);
+    expect(estado.laboratorios.find((l) => l.id === "lab-03")?.capacidade).toBe(
+      44,
+    );
+    // A manutenção nova fecha o laboratório nesse dia.
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 5)?.tipo).toBe(
+      "manutencao",
+    );
+  });
+});
+
 describe("restaurar e persistir", () => {
   it("restaurar volta aos dados de demonstração", () => {
     const mexido = aplicar({

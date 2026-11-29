@@ -6,11 +6,12 @@ import type { Perfil } from "./tipos";
 
 export const COOKIE_PERFIL = "labmanager-perfil";
 
-export const PERFIS: Perfil[] = ["aluno", "professor", "admin"];
+export const PERFIS: Perfil[] = ["aluno", "professor", "coordenador", "admin"];
 
 export const NOME_DO_PERFIL: Record<Perfil, string> = {
   aluno: "Aluno",
   professor: "Professor",
+  coordenador: "Coordenador",
   admin: "Administrador",
 };
 
@@ -18,6 +19,7 @@ export const NOME_DO_PERFIL: Record<Perfil, string> = {
 export const INICIO_DO_PERFIL: Record<Perfil, string> = {
   aluno: "/aluno",
   professor: "/laboratorios",
+  coordenador: "/admin",
   admin: "/admin",
 };
 
@@ -30,8 +32,15 @@ const ROTAS: Record<Perfil, string[]> = {
     "/reservas/nova",
     "/minhas-reservas",
   ],
+  coordenador: ["/admin", "/laboratorios", "/prancheta"],
   admin: ["/admin", "/laboratorios", "/prancheta"],
 };
+
+/**
+ * Rotas de gestão que só o administrador abre, mesmo estando dentro de um
+ * prefixo liberado a outro perfil (o coordenador abre /admin, mas não estas).
+ */
+const SO_DO_ADMIN = ["/admin/laboratorios"];
 
 /** Rotas que qualquer pessoa abre, com ou sem login. */
 const PUBLICAS = ["/login", "/design-system"];
@@ -54,6 +63,8 @@ export function rotaProtegida(caminho: string): boolean {
 }
 
 export function podeAcessar(perfil: Perfil, caminho: string): boolean {
+  if (perfil !== "admin" && SO_DO_ADMIN.some((r) => casa(caminho, r)))
+    return false;
   return ROTAS[perfil].some((r) => casa(caminho, r));
 }
 

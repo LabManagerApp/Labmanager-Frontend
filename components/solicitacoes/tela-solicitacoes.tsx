@@ -52,6 +52,7 @@ import {
 } from "@/lib/domain/solicitacoes";
 import type { Solicitacao } from "@/lib/domain/tipos";
 import { useAcoes, useDadosAgenda, useNomeDoUsuario } from "@/lib/services";
+import type { PerfilGestor } from "@/lib/domain/tipos";
 
 const STATUS_NA_FILA: Record<string, Status> = {
   pendente: "pendente",
@@ -62,10 +63,15 @@ const STATUS_NA_FILA: Record<string, Status> = {
 };
 
 /** Fila de solicitações: analisar, atribuir um laboratório e aprovar ou negar com justificativa. */
-export function TelaSolicitacoes() {
+export function TelaSolicitacoes({
+  gestor = "admin",
+}: {
+  /** Quem decide: aparece no histórico ao aprovar ou negar. */
+  gestor?: PerfilGestor;
+}) {
   const dados = useDadosAgenda();
   const nomeDe = useNomeDoUsuario();
-  const acoes = useAcoes();
+  const acoes = useAcoes(gestor);
 
   const [filtro, setFiltro] = React.useState<FiltroDaFila>({
     aba: "pendente",

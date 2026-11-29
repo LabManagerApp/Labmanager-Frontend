@@ -28,12 +28,13 @@ Roteiro para mostrar o projeto em uns 10 minutos. Tudo é demonstração: os dad
 - [ ] Mostre o que substitui a planilha de grade: marque **Ter** e **Qui** e os horários **18h45** e **20h35** (aula de 18h45–22h15), clique numa data no calendário para tirá-la da grade e abra **Plano das aulas** para marcar uma avaliação sem internet.
 - [ ] **Minhas reservas**: a solicitação nova está no topo, Pendente. Abra Engenharia de Software e cancele uma aula; mostre a Oficina de Git de sexta, bloqueada pela regra das **24 horas**.
 
-### 3. Administrador (3 min)
+### 3. Coordenador e administrador (4 min)
 
-- [ ] Troque para **Administrador**. No **Painel**, aprove uma pendência direto e filtre o calendário por bloco.
+- [ ] Troque para **Coordenador**. No **Painel**, aprove uma pendência direto e filtre o calendário por bloco.
 - [ ] **Solicitações**: abra a de conflito (Governança de TI), tente **negar com poucas letras** (o mínimo é 20 caracteres) e depois com a justificativa completa; aprove outra escolhendo o laboratório.
 - [ ] **Relatórios**: troque o período e o turno, baixe o **CSV** (abre no Excel) e clique em PDF para mostrar o aviso.
-- [ ] Volte ao Professor e confirme em Minhas reservas o que o administrador decidiu.
+- [ ] Troque para **Administrador** e abra **Laboratórios** (gestão): edite o Lab 03, agende uma manutenção para 18 nov e salve; cadastre um laboratório novo.
+- [ ] Volte ao Professor e confirme em Minhas reservas o que a coordenação decidiu, e veja o Lab 03 "Em manutenção" no dia escolhido.
 
 ## Ao terminar
 

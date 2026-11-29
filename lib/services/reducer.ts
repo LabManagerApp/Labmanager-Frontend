@@ -12,6 +12,7 @@ import {
 } from "@/lib/domain/regras";
 import type {
   Agora,
+  Laboratorio,
   NovaSolicitacao,
   EventoHistorico,
   Perfil,
@@ -27,6 +28,8 @@ export type Acao =
   | { tipo: "carregar"; estado: EstadoDemo }
   | { tipo: "restaurar" }
   | { tipo: "marcarNotificacoesLidas"; perfil: Perfil }
+  /** Cadastra (id novo) ou atualiza (id existente) um laboratório. */
+  | { tipo: "salvarLaboratorio"; laboratorio: Laboratorio }
   | {
       tipo: "criarSolicitacao";
       id: string;
@@ -115,6 +118,20 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
   switch (acao.tipo) {
     case "carregar":
       return acao.estado;
+
+    case "salvarLaboratorio": {
+      const existe = estado.laboratorios.some(
+        (l) => l.id === acao.laboratorio.id,
+      );
+      return {
+        ...estado,
+        laboratorios: existe
+          ? estado.laboratorios.map((l) =>
+              l.id === acao.laboratorio.id ? acao.laboratorio : l,
+            )
+          : [...estado.laboratorios, acao.laboratorio],
+      };
+    }
 
     case "restaurar":
       return estadoInicial();

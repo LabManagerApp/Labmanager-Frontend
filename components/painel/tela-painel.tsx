@@ -53,6 +53,7 @@ import {
   useSemestre,
   useStatusDosLaboratorios,
 } from "@/lib/services";
+import type { PerfilGestor } from "@/lib/domain/tipos";
 
 const COR_DO_HORARIO: Record<SituacaoDoHorario, string> = {
   livre: "bg-surface-muted",
@@ -61,13 +62,18 @@ const COR_DO_HORARIO: Record<SituacaoDoHorario, string> = {
 };
 
 /** Painel do administrador: pendências, calendário, laboratórios agora e ocupação da semana. */
-export function TelaPainel() {
+export function TelaPainel({
+  gestor = "admin",
+}: {
+  /** Quem decide: aparece no histórico ao aprovar ou negar. */
+  gestor?: PerfilGestor;
+}) {
   const agora = useAgora();
   const dados = useDadosAgenda();
   const semestre = useSemestre();
   const indicadores = useIndicadoresDoPainel();
   const nomeDe = useNomeDoUsuario();
-  const acoes = useAcoes();
+  const acoes = useAcoes(gestor);
 
   const [bloco, setBloco] = React.useState("todos");
   const [dia, setDia] = React.useState<DateKey>(agora.data);
