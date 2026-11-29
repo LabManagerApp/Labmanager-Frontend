@@ -28,7 +28,7 @@ export function horasAteAAula(
 
 /**
  * O professor pode cancelar uma aula até 24 horas antes do horário. Com 24
- * horas ou menos de antecedência, só o administrador cancela.
+ * horas ou menos de antecedência, só a coordenação ou o administrador cancela.
  */
 export function podeCancelarAula(
   agora: Agora,

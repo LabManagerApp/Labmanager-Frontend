@@ -31,8 +31,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDateList, formatDayMonth } from "@/lib/date";
 import {
+  formatDateList,
+  formatDayMonth,
+  formatShortDate,
+  type DateKey,
+} from "@/lib/date";
+import {
+  opcoesDeCancelamento,
   quandoDaSolicitacao,
   periodoDaSolicitacao,
 } from "@/lib/domain/minhas-reservas";
@@ -51,7 +57,13 @@ import {
   type FiltroDaFila,
 } from "@/lib/domain/solicitacoes";
 import type { Solicitacao } from "@/lib/domain/tipos";
-import { useAcoes, useDadosAgenda, useNomeDoUsuario } from "@/lib/services";
+import {
+  useAcoes,
+  useAgora,
+  useDadosAgenda,
+  useNomeDoUsuario,
+} from "@/lib/services";
+import type { PerfilGestor } from "@/lib/domain/tipos";
 
 const STATUS_NA_FILA: Record<string, Status> = {
   pendente: "pendente",
@@ -62,10 +74,15 @@ const STATUS_NA_FILA: Record<string, Status> = {
 };
 
 /** Fila de solicitações: analisar, atribuir um laboratório e aprovar ou negar com justificativa. */
-export function TelaSolicitacoes() {
+export function TelaSolicitacoes({
+  gestor = "admin",
+}: {
+  /** Quem decide: aparece no histórico ao aprovar ou negar. */
+  gestor?: PerfilGestor;
+}) {
   const dados = useDadosAgenda();
   const nomeDe = useNomeDoUsuario();
-  const acoes = useAcoes();
+  const acoes = useAcoes(gestor);
 
   const [filtro, setFiltro] = React.useState<FiltroDaFila>({
     aba: "pendente",
@@ -269,6 +286,14 @@ export function TelaSolicitacoes() {
                 toast(`${selecionada.disciplina} negada`);
                 aposDecidir(selecionada.id);
               }}
+              onCancelar={(aulas, motivo) => {
+                acoes.cancelarPelaGestao(selecionada.id, aulas, motivo);
+                toast(
+                  aulas.length === 1
+                    ? `Aula de ${formatDayMonth(aulas[0])} cancelada. O professor foi avisado.`
+                    : `${aulas.length} aulas canceladas. O professor foi avisado.`,
+                );
+              }}
             />
           ) : (
             <p className="py-6 text-center text-ink-muted">
@@ -290,6 +315,7 @@ function Analise({
   erro,
   onAprovar,
   onNegar,
+  onCancelar,
 }: {
   s: Solicitacao;
   escolha: string | null;
@@ -299,6 +325,7 @@ function Analise({
   erro: boolean;
   onAprovar: (labId: string) => void;
   onNegar: () => void;
+  onCancelar: (aulas: DateKey[], justificativa: string) => void;
 }) {
   const dados = useDadosAgenda();
   const nomeDe = useNomeDoUsuario();
@@ -464,6 +491,10 @@ function Analise({
         </Alert>
       ) : null}
 
+      {s.status === "aprovada" ? (
+        <CancelarAulas key={s.id} s={s} onCancelar={onCancelar} />
+      ) : null}
+
       {s.status === "negada" ? (
         <Alert variant="danger">
           <AlertTitle>Negada</AlertTitle>
@@ -473,11 +504,123 @@ function Analise({
 
       {s.status === "cancelada" ? (
         <Alert variant="info">
+          <AlertTitle>Cancelada</AlertTitle>
           <AlertDescription>
-            O professor cancelou esta solicitação.
+            {s.historico[0]
+              ? `${s.historico[0].texto} · ${nomeDe(s.historico[0].autorId)}`
+              : "Esta solicitação foi cancelada."}
           </AlertDescription>
         </Alert>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Cancelamento pela coordenação ou pelo administrador (RF-006): sem o prazo
+ * de 24 horas do professor, mas com justificativa, que vai para o histórico.
+ */
+function CancelarAulas({
+  s,
+  onCancelar,
+}: {
+  s: Solicitacao;
+  onCancelar: (aulas: DateKey[], justificativa: string) => void;
+}) {
+  const dados = useDadosAgenda();
+  const agora = useAgora();
+  const { restantes } = opcoesDeCancelamento(dados, s, agora);
+  const [escolha, setEscolha] = React.useState<"todas" | DateKey>(
+    restantes.length === 1 ? restantes[0] : "todas",
+  );
+  const [justificativa, setJustificativa] = React.useState("");
+  const [erro, setErro] = React.useState(false);
+
+  if (restantes.length === 0) return null;
+  const aulas = escolha === "todas" ? restantes : [escolha];
+  const tamanho = justificativa.trim().length;
+  const invalida = erro && !justificativaValida(justificativa);
+
+  function cancelar() {
+    if (!justificativaValida(justificativa)) {
+      setErro(true);
+      return;
+    }
+    onCancelar(aulas, justificativa);
+    setJustificativa("");
+    setErro(false);
+    setEscolha("todas");
+  }
+
+  return (
+    <section
+      aria-labelledby={`cancelar-${s.id}`}
+      className="flex flex-col gap-3 border-t border-border pt-4"
+    >
+      <div>
+        <h3 id={`cancelar-${s.id}`} className="text-subtitle">
+          Cancelar aulas
+        </h3>
+        <p className="text-body-sm text-ink-muted">
+          A coordenação pode cancelar a qualquer momento, inclusive a menos de
+          24 horas da aula. O professor vê o motivo no histórico.
+        </p>
+      </div>
+
+      {restantes.length > 1 ? (
+        <Campo rotulo="O que cancelar" htmlFor={`aulas-${s.id}`}>
+          <Select
+            value={escolha}
+            onValueChange={(v) => setEscolha(v as "todas" | DateKey)}
+          >
+            <SelectTrigger id={`aulas-${s.id}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">
+                Todas as {restantes.length} aulas restantes
+              </SelectItem>
+              {restantes.map((d) => (
+                <SelectItem key={d} value={d}>
+                  Só a aula de {formatShortDate(d)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Campo>
+      ) : (
+        <p className="text-sm">
+          Aula de {formatShortDate(restantes[0])}, a única que falta.
+        </p>
+      )}
+
+      <Campo
+        rotulo={`Justificativa (mínimo de ${MINIMO_JUSTIFICATIVA} caracteres)`}
+        htmlFor={`motivo-${s.id}`}
+        erro={
+          invalida
+            ? `Escreva pelo menos ${MINIMO_JUSTIFICATIVA} caracteres para cancelar.`
+            : undefined
+        }
+        dica={`${tamanho} de ${MINIMO_JUSTIFICATIVA} caracteres mínimos`}
+      >
+        <Textarea
+          id={`motivo-${s.id}`}
+          placeholder="Ex.: laboratório interditado para manutenção elétrica"
+          value={justificativa}
+          aria-invalid={invalida || undefined}
+          onChange={(e) => {
+            setJustificativa(e.target.value);
+            setErro(false);
+          }}
+        />
+      </Campo>
+
+      <Button variant="outline" className="w-fit" onClick={cancelar}>
+        {aulas.length === 1
+          ? `Cancelar a aula de ${formatDayMonth(aulas[0])}`
+          : `Cancelar as ${aulas.length} aulas`}
+      </Button>
+    </section>
   );
 }

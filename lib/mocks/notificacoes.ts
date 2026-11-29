@@ -33,6 +33,23 @@ export const NOTIFICACOES: Record<Perfil, Notificacao[]> = {
       quando: "Ontem, 10h05",
     },
   ],
+  coordenador: [
+    {
+      id: "c1",
+      texto: "Nova solicitação: Modelagem de Negócios",
+      quando: "Hoje, 17h02",
+    },
+    {
+      id: "c2",
+      texto: "Segurança de Redes está em conflito no Lab 05",
+      quando: "Hoje, 11h20",
+    },
+    {
+      id: "c3",
+      texto: "Relatório de outubro disponível",
+      quando: "Seg, 9 nov",
+    },
+  ],
   admin: [
     {
       id: "d1",

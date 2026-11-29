@@ -118,7 +118,7 @@ export type OpcoesDeCancelamento = {
   proxima: DateKey | null;
   /** Restantes a mais de 24 horas: só essas o professor cancela. */
   cancelaveis: DateKey[];
-  /** Restantes a 24 horas ou menos: só o administrador cancela. */
+  /** Restantes a 24 horas ou menos: só a coordenação ou o administrador cancela. */
   foraDoPrazo: DateKey[];
   /** A próxima aula que ele ainda pode cancelar. */
   umaAula: DateKey | null;

@@ -16,9 +16,22 @@ import {
   statusDoLaboratorio,
 } from "@/lib/domain/agenda";
 import { diasLetivos } from "@/lib/domain/disponibilidade";
+import {
+  laboratorioDoFormulario,
+  semErros,
+  validarLaboratorio,
+  type ErrosDoLaboratorio,
+  type FormularioDeLaboratorio,
+} from "@/lib/domain/gestao-laboratorios";
 import { horarioAtual, primeiroHorario } from "@/lib/domain/horarios";
 import { justificativaValida, podeCancelarAula } from "@/lib/domain/regras";
-import type { DadosAgenda, HorarioId, Perfil } from "@/lib/domain/tipos";
+import type {
+  DadosAgenda,
+  HorarioId,
+  Laboratorio,
+  Perfil,
+  PerfilGestor,
+} from "@/lib/domain/tipos";
 import {
   AGORA,
   AVISOS_DO_ALUNO,
@@ -29,6 +42,8 @@ import {
   SEMESTRE,
   USUARIO_DEMO,
 } from "@/lib/mocks";
+
+import { USUARIOS } from "@/lib/mocks/usuarios";
 
 import { proximoIdDeSolicitacao, type NovaSolicitacao } from "./reducer";
 import { useStore } from "./store";
@@ -48,7 +63,12 @@ export function useSemestre() {
 /** Usuário de demonstração de cada perfil. */
 export function useUsuarioDemo(perfil: keyof typeof USUARIO_DEMO) {
   const { estado } = useStore();
-  return estado.usuarios.find((u) => u.id === USUARIO_DEMO[perfil])!;
+  const id = USUARIO_DEMO[perfil];
+  // Um estado salvo de outra versão pode não ter o usuário: usa o dos dados iniciais.
+  return (
+    estado.usuarios.find((u) => u.id === id) ??
+    USUARIOS.find((u) => u.id === id)!
+  );
 }
 
 /** Os dados atuais da agenda, para as regras de lib/domain. */
@@ -183,8 +203,11 @@ export function useNotificacoes(perfil: Perfil) {
   return { itens: NOTIFICACOES[perfil], naoLidas: !lidas };
 }
 
-/** Ações da demonstração. Lançam erro quando a regra de negócio não deixa. */
-export function useAcoes() {
+/**
+ * Ações da demonstração. Lançam erro quando a regra de negócio não deixa.
+ * `gestor` é quem aparece no histórico ao aprovar ou negar.
+ */
+export function useAcoes(gestor: PerfilGestor = "admin") {
   const { estado, dispatch } = useStore();
   const agora = AGORA;
 
@@ -201,7 +224,7 @@ export function useAcoes() {
           solicitacaoId,
           labId,
           agora,
-          autorId: USUARIO_DEMO.admin,
+          autorId: USUARIO_DEMO[gestor],
         });
       },
       negar(solicitacaoId: string, justificativa: string) {
@@ -213,7 +236,7 @@ export function useAcoes() {
           solicitacaoId,
           justificativa,
           agora,
-          autorId: USUARIO_DEMO.admin,
+          autorId: USUARIO_DEMO[gestor],
         });
       },
       cancelarSolicitacao(solicitacaoId: string) {
@@ -228,7 +251,7 @@ export function useAcoes() {
         const s = estado.solicitacoes.find((x) => x.id === solicitacaoId);
         if (s && !podeCancelarAula(agora, aula, primeiroHorario(s.horarios))) {
           throw new Error(
-            "Faltam menos de 24 horas para esta reserva. Fale com o administrador para cancelar.",
+            "Faltam menos de 24 horas para esta reserva. Fale com a coordenação para cancelar.",
           );
         }
         dispatch({
@@ -237,6 +260,24 @@ export function useAcoes() {
           aula,
           agora,
           autorId: USUARIO_DEMO.professor,
+        });
+      },
+      /** Coordenação ou administrador cancela aulas, sem o prazo de 24 horas. */
+      cancelarPelaGestao(
+        solicitacaoId: string,
+        aulas: DateKey[],
+        justificativa: string,
+      ) {
+        if (!justificativaValida(justificativa)) {
+          throw new Error("Escreva pelo menos 20 caracteres de justificativa.");
+        }
+        dispatch({
+          tipo: "cancelarPelaGestao",
+          solicitacaoId,
+          aulas,
+          justificativa,
+          agora,
+          autorId: USUARIO_DEMO[gestor],
         });
       },
       cancelarAulasRestantes(solicitacaoId: string) {
@@ -250,10 +291,22 @@ export function useAcoes() {
       marcarNotificacoesLidas(perfil: Perfil) {
         dispatch({ tipo: "marcarNotificacoesLidas", perfil });
       },
+      /** Valida e grava um laboratório (cadastro ou edição, só o administrador). */
+      salvarLaboratorio(
+        form: FormularioDeLaboratorio,
+      ):
+        | { ok: true; laboratorio: Laboratorio }
+        | { ok: false; erros: ErrosDoLaboratorio } {
+        const erros = validarLaboratorio(form, estado.laboratorios);
+        if (!semErros(erros)) return { ok: false, erros };
+        const laboratorio = laboratorioDoFormulario(form, estado.laboratorios);
+        dispatch({ tipo: "salvarLaboratorio", laboratorio });
+        return { ok: true, laboratorio };
+      },
       restaurarDemonstracao() {
         dispatch({ tipo: "restaurar" });
       },
     }),
-    [estado, dispatch, agora],
+    [estado, dispatch, agora, gestor],
   );
 }

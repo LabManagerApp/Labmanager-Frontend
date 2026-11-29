@@ -75,7 +75,10 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 | ------------- | -------------------- | --------------- | ----------------------------------------------------------------------------------- |
 | Aluno         | Beatriz Teles        | `/aluno`        | `/aluno` (web e celular)                                                            |
 | Professor     | Profa. Marina Duarte | `/laboratorios` | `/laboratorios`, `/prancheta`, `/reservas/nova`, `/minhas-reservas`                 |
-| Administrador | Carlos Lima          | `/admin`        | `/admin`, `/admin/solicitacoes`, `/admin/relatorios`, `/laboratorios`, `/prancheta` |
+| Coordenador   | Profa. Lúcia Andrade | `/admin`        | `/admin`, `/admin/solicitacoes`, `/admin/relatorios`, `/laboratorios`, `/prancheta` |
+| Administrador | Carlos Lima          | `/admin`        | Tudo do coordenador e mais `/admin/laboratorios` (gestão de laboratórios)           |
+
+- **Coordenador e administrador.** O coordenador opera as reservas: aprova e nega solicitações, acompanha o painel e os relatórios. O administrador faz o mesmo e ainda gerencia os laboratórios (cadastro, edição, recursos e períodos de manutenção). O histórico de cada solicitação registra quem decidiu.
 
 - **Sessão simulada.** O perfil fica num cookie (`labmanager-perfil`). Não há senha nem usuário de verdade.
 - **RBAC simulado.** O arquivo `proxy.ts` lê o cookie antes de cada página: sem login, manda para o login guardando o destino; em rota de outro perfil, volta para o início do perfil. No Next.js 16, `proxy.ts` é o novo nome do antigo `middleware.ts`. As regras ficam em `lib/domain/acesso.ts`, com testes.

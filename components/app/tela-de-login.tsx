@@ -135,7 +135,8 @@ export function TelaDeLogin() {
                 options={[
                   { value: "aluno", label: "Aluno" },
                   { value: "professor", label: "Professor" },
-                  { value: "admin", label: "Administrador" },
+                  { value: "coordenador", label: "Coordenador" },
+                  { value: "admin", label: "Admin" },
                 ]}
                 value={perfil}
                 onValueChange={(v) => {

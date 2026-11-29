@@ -45,18 +45,27 @@ export const USUARIOS: Usuario[] = [
     perfil: "professor",
   },
   {
+    id: "lucia-andrade",
+    nome: "Lúcia Andrade",
+    titulo: "Profa.",
+    email: "lucia.andrade@unisantos.br",
+    perfil: "coordenador",
+    cargo: "Coordenadora · SI",
+  },
+  {
     id: "carlos-lima",
     nome: "Carlos Lima",
     email: "carlos.lima@unisantos.br",
     perfil: "admin",
     cargo: "Administrador",
   },
-  { id: "coordenacao-si", nome: "Coordenação de SI", perfil: "admin" },
+  { id: "coordenacao-si", nome: "Coordenação de SI", perfil: "coordenador" },
 ];
 
 /** Usuário de cada perfil na demonstração (os mesmos e-mails do login). */
 export const USUARIO_DEMO = {
   aluno: "beatriz-teles",
   professor: "marina-duarte",
+  coordenador: "lucia-andrade",
   admin: "carlos-lima",
 } as const;

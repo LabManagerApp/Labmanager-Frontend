@@ -12,6 +12,7 @@ import {
 } from "@/lib/domain/regras";
 import type {
   Agora,
+  Laboratorio,
   NovaSolicitacao,
   EventoHistorico,
   Perfil,
@@ -27,6 +28,8 @@ export type Acao =
   | { tipo: "carregar"; estado: EstadoDemo }
   | { tipo: "restaurar" }
   | { tipo: "marcarNotificacoesLidas"; perfil: Perfil }
+  /** Cadastra (id novo) ou atualiza (id existente) um laboratório. */
+  | { tipo: "salvarLaboratorio"; laboratorio: Laboratorio }
   | {
       tipo: "criarSolicitacao";
       id: string;
@@ -57,6 +60,18 @@ export type Acao =
       tipo: "cancelarAula";
       solicitacaoId: string;
       aula: DateKey;
+      agora: Agora;
+      autorId: string;
+    }
+  /**
+   * Coordenação ou administrador cancela aulas de uma reserva aprovada:
+   * sem o prazo de 24 horas, mas com justificativa.
+   */
+  | {
+      tipo: "cancelarPelaGestao";
+      solicitacaoId: string;
+      aulas: DateKey[];
+      justificativa: string;
       agora: Agora;
       autorId: string;
     }
@@ -115,6 +130,20 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
   switch (acao.tipo) {
     case "carregar":
       return acao.estado;
+
+    case "salvarLaboratorio": {
+      const existe = estado.laboratorios.some(
+        (l) => l.id === acao.laboratorio.id,
+      );
+      return {
+        ...estado,
+        laboratorios: existe
+          ? estado.laboratorios.map((l) =>
+              l.id === acao.laboratorio.id ? acao.laboratorio : l,
+            )
+          : [...estado.laboratorios, acao.laboratorio],
+      };
+    }
 
     case "restaurar":
       return estadoInicial();
@@ -232,6 +261,42 @@ export function reducer(estado: EstadoDemo, acao: Acao): EstadoDemo {
               acabou && s.tipo === "avulsa"
                 ? "Reserva cancelada"
                 : `Aula de ${formatDayMonth(acao.aula)} cancelada`,
+            autorId: acao.autorId,
+          },
+        ),
+      );
+    }
+
+    case "cancelarPelaGestao": {
+      const s = estado.solicitacoes.find((x) => x.id === acao.solicitacaoId);
+      if (!s || s.status !== "aprovada") return estado;
+      if (!justificativaValida(acao.justificativa)) return estado;
+      const jaCanceladas = reservaDa(estado, s.id)?.datasCanceladas ?? [];
+      const restantes = restantesDa(s, jaCanceladas, acao.agora);
+      const aCancelar = acao.aulas.filter((d) => restantes.includes(d));
+      if (aCancelar.length === 0) return estado;
+      const acabou = aCancelar.length === restantes.length;
+      const motivo = acao.justificativa.trim();
+      const comReserva = atualizarReservaDa(estado, s.id, (r) => ({
+        ...r,
+        datasCanceladas: Array.from(
+          new Set([...r.datasCanceladas, ...aCancelar]),
+        ),
+      }));
+      const oQue =
+        acabou && s.tipo === "avulsa"
+          ? "Reserva cancelada"
+          : acabou && aCancelar.length > 1
+            ? "Aulas restantes canceladas"
+            : aCancelar.length === 1
+              ? `Aula de ${formatDayMonth(aCancelar[0])} cancelada`
+              : `${aCancelar.length} aulas canceladas`;
+      return atualizarSolicitacao(comReserva, s.id, (x) =>
+        comEvento(
+          { ...x, status: acabou ? "cancelada" : x.status },
+          {
+            data: acao.agora.data,
+            texto: `${oQue}: ${motivo}`,
             autorId: acao.autorId,
           },
         ),

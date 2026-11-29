@@ -10,7 +10,14 @@ export type { DateKey };
 /** Índice do horário de aula em HORARIOS (0 = 07h30 … 5 = 20h35). */
 export type HorarioId = number;
 
-export type Perfil = "aluno" | "professor" | "admin";
+/**
+ * Aluno só consulta; professor pede reservas; coordenador aprova, nega e
+ * ajusta reservas; administrador faz tudo isso e gerencia laboratórios.
+ */
+export type Perfil = "aluno" | "professor" | "coordenador" | "admin";
+
+/** Perfis que decidem solicitações. */
+export type PerfilGestor = Extract<Perfil, "coordenador" | "admin">;
 
 export type Usuario = {
   id: string;

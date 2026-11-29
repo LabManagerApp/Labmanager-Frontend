@@ -221,6 +221,43 @@ describe("criar solicitação", () => {
   });
 });
 
+describe("salvar laboratório", () => {
+  it("cadastra um laboratório novo e edita um existente", () => {
+    const inicial = estadoInicial();
+    const lab03 = inicial.laboratorios.find((l) => l.id === "lab-03")!;
+    const estado = aplicar(
+      {
+        tipo: "salvarLaboratorio",
+        laboratorio: {
+          id: "lab-09",
+          nome: "Lab 09",
+          bloco: "Bloco D",
+          local: "Bloco D, 1º andar",
+          capacidade: 32,
+          projetor: false,
+          softwares: ["VS Code"],
+        },
+      },
+      {
+        tipo: "salvarLaboratorio",
+        laboratorio: {
+          ...lab03,
+          capacidade: 44,
+          manutencao: { inicio: "2026-11-18", fim: "2026-11-18" },
+        },
+      },
+    );
+    expect(estado.laboratorios).toHaveLength(inicial.laboratorios.length + 1);
+    expect(estado.laboratorios.find((l) => l.id === "lab-03")?.capacidade).toBe(
+      44,
+    );
+    // A manutenção nova fecha o laboratório nesse dia.
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 5)?.tipo).toBe(
+      "manutencao",
+    );
+  });
+});
+
 describe("restaurar e persistir", () => {
   it("restaurar volta aos dados de demonstração", () => {
     const mexido = aplicar({
@@ -323,5 +360,81 @@ describe("pedido com dois horários", () => {
     expect(ocupacao(estado, "lab-07", "2026-12-02", 4)).toBeNull();
     expect(ocupacao(estado, "lab-07", "2026-12-02", 5)).toBeNull();
     expect(ocupacao(estado, "lab-07", "2026-12-09", 5)).not.toBeNull();
+  });
+});
+
+describe("cancelamento pela coordenação", () => {
+  const coordenadora = "lucia-andrade";
+  const motivo = "Laboratório interditado para manutenção elétrica.";
+
+  it("cancela a menos de 24 horas, o que o professor não pode", () => {
+    // r10: Oficina de Git, avulsa, sexta 13 nov às 18h45 (menos de 24 horas).
+    const peloProfessor = aplicar({
+      tipo: "cancelarAula",
+      solicitacaoId: "r10",
+      aula: "2026-11-13",
+      agora: AGORA,
+      autorId: professora,
+    });
+    expect(solicitacao(peloProfessor, "r10").status).toBe("aprovada");
+
+    const estado = aplicar({
+      tipo: "cancelarPelaGestao",
+      solicitacaoId: "r10",
+      aulas: ["2026-11-13"],
+      justificativa: motivo,
+      agora: AGORA,
+      autorId: coordenadora,
+    });
+    const r10 = solicitacao(estado, "r10");
+    expect(r10.status).toBe("cancelada");
+    expect(r10.historico[0]).toEqual({
+      data: "2026-11-12",
+      texto: `Reserva cancelada: ${motivo}`,
+      autorId: coordenadora,
+    });
+    expect(ocupacao(estado, "lab-02", "2026-11-13", 4)).toBeNull();
+  });
+
+  it("cancela uma aula da grade e o resto continua", () => {
+    // r7: quintas às 20h35; a de hoje (12 nov) ainda vai acontecer.
+    const estado = aplicar({
+      tipo: "cancelarPelaGestao",
+      solicitacaoId: "r7",
+      aulas: ["2026-11-12"],
+      justificativa: motivo,
+      agora: AGORA,
+      autorId: coordenadora,
+    });
+    expect(solicitacao(estado, "r7").status).toBe("aprovada");
+    expect(solicitacao(estado, "r7").historico[0].texto).toBe(
+      `Aula de 12 nov cancelada: ${motivo}`,
+    );
+    expect(ocupacao(estado, "lab-02", "2026-11-12", 5)).toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-19", 5)).not.toBeNull();
+  });
+
+  it("sem justificativa ou com aula que já passou, não muda nada", () => {
+    const inicial = estadoInicial();
+    expect(
+      reducer(inicial, {
+        tipo: "cancelarPelaGestao",
+        solicitacaoId: "r7",
+        aulas: ["2026-11-19"],
+        justificativa: "Curta",
+        agora: AGORA,
+        autorId: coordenadora,
+      }),
+    ).toBe(inicial);
+    expect(
+      reducer(inicial, {
+        tipo: "cancelarPelaGestao",
+        solicitacaoId: "r7",
+        aulas: ["2026-11-05"],
+        justificativa: motivo,
+        agora: AGORA,
+        autorId: coordenadora,
+      }),
+    ).toBe(inicial);
   });
 });
