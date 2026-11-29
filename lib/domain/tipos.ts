@@ -28,6 +28,8 @@ export type Usuario = {
   perfil: Perfil;
   /** Como aparece no menu do usuário: "Professora", "Aluna · SI"… */
   cargo?: string;
+  /** Desativado pelo administrador: perde o acesso. Ausente = ativo. */
+  ativo?: boolean;
 };
 
 export type Laboratorio = {
@@ -123,12 +125,36 @@ export type NovaSolicitacao = Omit<
   "id" | "status" | "historico" | "enviadaEm" | "labAtribuido" | "justificativa"
 >;
 
+/** Semestre letivo: as reservas de grade valem dentro dele. */
+export type Semestre = {
+  /** "2026/2" */
+  nome: string;
+  inicio: DateKey;
+  fim: DateKey;
+  /** Último dia para pedir reserva de grade; depois, só avulsa. */
+  prazoGrade: DateKey;
+};
+
+/** Feriado ou recesso cadastrado pelo administrador. */
+export type PeriodoSemAula = {
+  id: string;
+  inicio: DateKey;
+  /** Igual ao início quando é um dia só. */
+  fim: DateKey;
+  descricao: string;
+  tipo: "feriado" | "recesso";
+};
+
 /** Tudo o que as regras precisam para responder sobre a agenda. */
 export type DadosAgenda = {
   laboratorios: Laboratorio[];
   usuarios: Usuario[];
   reservas: Reserva[];
   solicitacoes: Solicitacao[];
+  semestre: Semestre;
+  /** O que o administrador cadastra no Calendário. */
+  periodosSemAula: PeriodoSemAula[];
+  /** Dias úteis sem aula, calculados de `periodosSemAula`. */
   feriados: DateKey[];
 };
 

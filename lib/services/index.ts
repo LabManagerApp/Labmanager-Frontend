@@ -15,7 +15,22 @@ import {
   nomeDoUsuario,
   statusDoLaboratorio,
 } from "@/lib/domain/agenda";
+import {
+  periodoDoFormulario,
+  validarPeriodo,
+  validarSemestre,
+  type ErrosDoPeriodo,
+  type ErrosDoSemestre,
+  type FormularioDePeriodo,
+} from "@/lib/domain/calendario";
 import { diasLetivos } from "@/lib/domain/disponibilidade";
+import {
+  semErros as usuarioSemErros,
+  usuarioDoFormulario,
+  validarUsuario,
+  type ErrosDoUsuario,
+  type FormularioDeUsuario,
+} from "@/lib/domain/gestao-usuarios";
 import {
   laboratorioDoFormulario,
   semErros,
@@ -31,6 +46,8 @@ import type {
   Laboratorio,
   Perfil,
   PerfilGestor,
+  Semestre,
+  Usuario,
 } from "@/lib/domain/tipos";
 import {
   AGORA,
@@ -39,7 +56,6 @@ import {
   NOTIFICACOES,
   PERIODOS_DE_RELATORIO,
   RELATORIOS,
-  SEMESTRE,
   USUARIO_DEMO,
 } from "@/lib/mocks";
 
@@ -56,8 +72,22 @@ export function useAgora() {
   return React.useMemo(() => ({ ...AGORA, horario: horarioAtual(AGORA) }), []);
 }
 
+/** O semestre configurado pelo administrador no Calendário. */
 export function useSemestre() {
-  return SEMESTRE;
+  return useStore().estado.semestre;
+}
+
+export function usePeriodosSemAula() {
+  return useStore().estado.periodosSemAula;
+}
+
+export function useUsuarios() {
+  return useStore().estado.usuarios;
+}
+
+/** Ids dos usuários que o login de demonstração usa (não mudam de perfil). */
+export function useIdsDeDemonstracao(): string[] {
+  return Object.values(USUARIO_DEMO);
 }
 
 /** Usuário de demonstração de cada perfil. */
@@ -290,6 +320,45 @@ export function useAcoes(gestor: PerfilGestor = "admin") {
       },
       marcarNotificacoesLidas(perfil: Perfil) {
         dispatch({ tipo: "marcarNotificacoesLidas", perfil });
+      },
+      /** Valida e grava um usuário (cadastro ou edição, só o administrador). */
+      salvarUsuario(
+        form: FormularioDeUsuario,
+      ): { ok: true; usuario: Usuario } | { ok: false; erros: ErrosDoUsuario } {
+        const erros = validarUsuario(
+          form,
+          estado.usuarios,
+          Object.values(USUARIO_DEMO),
+        );
+        if (!usuarioSemErros(erros)) return { ok: false, erros };
+        const usuario = usuarioDoFormulario(form, estado.usuarios);
+        dispatch({ tipo: "salvarUsuario", usuario });
+        return { ok: true, usuario };
+      },
+      /** Valida e grava as datas do semestre (só o administrador). */
+      salvarSemestre(semestre: Semestre): ErrosDoSemestre {
+        const erros = validarSemestre(semestre);
+        if (Object.keys(erros).length === 0) {
+          dispatch({
+            tipo: "salvarSemestre",
+            semestre: { ...semestre, nome: semestre.nome.trim() },
+          });
+        }
+        return erros;
+      },
+      /** Valida e cadastra um feriado ou recesso (só o administrador). */
+      adicionarPeriodoSemAula(form: FormularioDePeriodo): ErrosDoPeriodo {
+        const erros = validarPeriodo(form);
+        if (Object.keys(erros).length === 0) {
+          dispatch({
+            tipo: "adicionarPeriodoSemAula",
+            periodo: periodoDoFormulario(form, estado.periodosSemAula),
+          });
+        }
+        return erros;
+      },
+      removerPeriodoSemAula(id: string) {
+        dispatch({ tipo: "removerPeriodoSemAula", id });
       },
       /** Valida e grava um laboratório (cadastro ou edição, só o administrador). */
       salvarLaboratorio(

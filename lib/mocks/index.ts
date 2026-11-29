@@ -4,7 +4,7 @@
  */
 import type { DadosAgenda } from "@/lib/domain/tipos";
 
-import { FERIADOS } from "./calendario";
+import { FERIADOS, PERIODOS_SEM_AULA, SEMESTRE } from "./calendario";
 import { LABORATORIOS } from "./laboratorios";
 import { reservasIniciais } from "./reservas";
 import { solicitacoesIniciais } from "./solicitacoes";
@@ -25,6 +25,8 @@ export function dadosIniciais(): DadosAgenda {
     usuarios: USUARIOS,
     reservas: reservasIniciais(),
     solicitacoes: solicitacoesIniciais(),
+    semestre: SEMESTRE,
+    periodosSemAula: PERIODOS_SEM_AULA,
     feriados: FERIADOS,
   });
 }

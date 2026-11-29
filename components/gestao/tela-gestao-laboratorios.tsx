@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "cn";
 
 import { Campo, InputComIcone } from "@/components/campo";
+import { AbasDaGestao } from "@/components/gestao/abas-da-gestao";
 import { StatusBadge } from "@/components/status-badge";
 import {
   Principal,
@@ -117,6 +118,7 @@ export function TelaGestaoLaboratorios() {
 
   return (
     <div className="flex flex-col gap-6 pt-4 md:pt-8">
+      <AbasDaGestao />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-page-title">Gestão de laboratórios</h1>

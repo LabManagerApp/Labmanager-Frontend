@@ -33,7 +33,10 @@ Roteiro para mostrar o projeto em uns 10 minutos. Tudo é demonstração: os dad
 - [ ] Troque para **Coordenador**. No **Painel**, aprove uma pendência direto e filtre o calendário por bloco.
 - [ ] **Solicitações**: abra a de conflito (Governança de TI), tente **negar com poucas letras** (o mínimo é 20 caracteres) e depois com a justificativa completa; aprove outra escolhendo o laboratório.
 - [ ] **Relatórios**: troque o período e o turno, baixe o **CSV** (abre no Excel) e clique em PDF para mostrar o aviso.
-- [ ] Troque para **Administrador** e abra **Laboratórios** (gestão): edite o Lab 03, agende uma manutenção para 18 nov e salve; cadastre um laboratório novo.
+- [ ] Troque para **Administrador** e abra **Gestão**:
+  - **Laboratórios**: edite o Lab 03, agende uma manutenção para 18 nov e salve; cadastre um laboratório novo.
+  - **Calendário do semestre**: cadastre um recesso (veja quantas aulas serão afetadas) e antecipe o prazo da grade para 11 nov; como Professor, a Nova reserva passa a aceitar só avulsa.
+  - **Usuários**: cadastre uma pessoa, troque o perfil de alguém e desative um acesso; veja que os usuários do login ficam travados.
 - [ ] Volte ao Professor e confirme em Minhas reservas o que a coordenação decidiu, e veja o Lab 03 "Em manutenção" no dia escolhido.
 
 ## Ao terminar

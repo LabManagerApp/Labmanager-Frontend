@@ -59,7 +59,14 @@ export type FormularioDeReserva = {
 export type ContextoDaReserva = {
   agora: Agora;
   fimDoSemestre: DateKey;
+  /** Último dia para pedir grade; sem ele, a grade fica sempre aberta. */
+  prazoGrade?: DateKey;
 };
+
+/** A grade ainda pode ser pedida? (Depois do prazo, só reserva avulsa.) */
+export function gradeLiberada(ctx: ContextoDaReserva): boolean {
+  return !ctx.prazoGrade || ctx.agora.data <= ctx.prazoGrade;
+}
 
 /** A grade começa na segunda-feira da semana seguinte. */
 export function inicioDaGrade(agora: Agora): DateKey {
@@ -199,7 +206,9 @@ export function analisarReserva(
       : [];
 
   let motivo: string | null = null;
-  if (form.tipo === "grade" && form.diasDaSemana.length === 0)
+  if (form.tipo === "grade" && !gradeLiberada(ctx))
+    motivo = "O prazo para pedir grade terminou; peça reserva avulsa";
+  else if (form.tipo === "grade" && form.diasDaSemana.length === 0)
     motivo = "Escolha pelo menos um dia da semana";
   else if (form.horarios.length === 0) motivo = "Escolha pelo menos um horário";
   else if (conflitos.length > 0) motivo = "Resolva o conflito de horário";

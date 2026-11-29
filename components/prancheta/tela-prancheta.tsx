@@ -33,7 +33,12 @@ import {
 } from "@/lib/domain/prancheta";
 import { HORARIOS, rotuloDoHorario } from "@/lib/domain/horarios";
 import { linkDeNovaReserva } from "@/lib/domain/reserva";
-import { useAgora, useDadosAgenda, useDiasLetivos } from "@/lib/services";
+import {
+  useAgora,
+  useDadosAgenda,
+  useDiasLetivos,
+  useSemestre,
+} from "@/lib/services";
 
 /**
  * Prancheta: escolha data e horário e veja quais laboratórios estão livres,
@@ -43,7 +48,8 @@ import { useAgora, useDadosAgenda, useDiasLetivos } from "@/lib/services";
 export function TelaPrancheta({ podeSolicitar }: { podeSolicitar: boolean }) {
   const agora = useAgora();
   const dados = useDadosAgenda();
-  const dias = useDiasLetivos("2026-11-09", "2026-12-09");
+  const semestre = useSemestre();
+  const dias = useDiasLetivos("2026-11-09", semestre.fim);
 
   const [dia, setDia] = React.useState<DateKey>(agora.data);
   const [horario, setHorario] = React.useState(agora.horario ?? 4);

@@ -305,3 +305,32 @@ describe("grade como na planilha do professor", () => {
     });
   });
 });
+
+describe("prazo para pedir grade", () => {
+  it("depois do prazo, a grade é bloqueada e a avulsa continua", () => {
+    const fechado = { ...ctx, prazoGrade: "2026-11-11" };
+    expect(analisarReserva(dados, form, fechado).motivoDoBloqueio).toBe(
+      "O prazo para pedir grade terminou; peça reserva avulsa",
+    );
+    const avulsa = {
+      ...form,
+      tipo: "avulsa" as const,
+      data: "2026-11-19",
+      labId: "lab-04",
+    };
+    expect(analisarReserva(dados, avulsa, fechado).valido).toBe(true);
+  });
+
+  it("no último dia do prazo a grade ainda vale", () => {
+    expect(
+      analisarReserva(
+        dados,
+        { ...form, labId: "lab-04" },
+        {
+          ...ctx,
+          prazoGrade: "2026-11-12",
+        },
+      ).valido,
+    ).toBe(true);
+  });
+});

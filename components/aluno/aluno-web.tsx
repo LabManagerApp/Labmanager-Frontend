@@ -52,6 +52,7 @@ import {
   useLaboratorios,
   useStatusDosLaboratorios,
   useUsuarioDemo,
+  useSemestre,
 } from "@/lib/services";
 
 import { HORARIOS_DA_GRADE, TIPO_DO_EVENTO } from "@/components/horarios";
@@ -83,7 +84,8 @@ export function AlunoWeb() {
   const usuario = useUsuarioDemo("aluno");
   const laboratorios = useLaboratorios();
   const { feriados } = useDadosAgenda();
-  const dias = useDiasLetivos("2026-11-09", "2026-12-09");
+  const semestre = useSemestre();
+  const dias = useDiasLetivos("2026-11-09", semestre.fim);
   const horarioDeAgora = agora.horario ?? 4;
 
   const [dia, setDia] = React.useState<DateKey>(agora.data);

@@ -7,6 +7,7 @@ import {
   Inbox,
   LayoutGrid,
   Monitor,
+  Settings2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -51,8 +52,8 @@ export const NAVEGACAO: Record<Perfil, ItemDeNavegacao[]> = {
   admin: [
     { href: "/admin", rotulo: "Painel", icone: LayoutGrid, exato: true },
     { href: "/admin/solicitacoes", rotulo: "Solicitações", icone: Inbox },
-    // O administrador vê os laboratórios pela tela de gestão (cadastro e edição).
-    { href: "/admin/laboratorios", rotulo: "Laboratórios", icone: Monitor },
+    // Gestão reúne laboratórios, calendário do semestre e usuários (só o administrador).
+    { href: "/admin/gestao", rotulo: "Gestão", icone: Settings2 },
     { href: "/prancheta", rotulo: "Prancheta", icone: ClipboardList },
     { href: "/admin/relatorios", rotulo: "Relatórios", icone: ChartColumn },
   ],
