@@ -52,7 +52,7 @@ export function TelaPrancheta({ podeSolicitar }: { podeSolicitar: boolean }) {
   const dias = useDiasLetivos("2026-11-09", semestre.fim);
 
   const [dia, setDia] = React.useState<DateKey>(agora.data);
-  const [horario, setHorario] = React.useState(agora.horario ?? 4);
+  const [horario, setHorario] = React.useState(agora.horario ?? 2);
   const [alunosTexto, setAlunosTexto] = React.useState("38");
   const [projetor, setProjetor] = React.useState(true);
   const [ordem, setOrdem] = React.useState<OrdemDaPrancheta>("compatibilidade");

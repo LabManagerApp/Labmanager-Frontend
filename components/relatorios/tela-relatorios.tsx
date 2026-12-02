@@ -148,7 +148,7 @@ export function TelaRelatorios() {
           <p className="text-body-sm text-ink-muted">
             {turno === "noturno"
               ? "Só o turno da noite, das 18h45 às 22h15."
-              : "Média dos três turnos. O Lab 06 ficou em manutenção de 9 a 13 nov."}
+              : "Média dos dois turnos. O Lab 06 ficou em manutenção de 9 a 13 nov."}
           </p>
         </Card>
 

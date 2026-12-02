@@ -13,8 +13,6 @@ export const HOLIDAYS: DateKey[] = ["2026-11-02", "2026-11-20"];
 export const SLOTS: WeekSlot[] = [
   { start: "07h40", end: "09h20" },
   { start: "09h40", end: "11h20" },
-  { start: "13h30", end: "15h10" },
-  { start: "15h20", end: "17h00" },
   { start: "18h45", end: "20h25" },
   { start: "20h35", end: "22h15" },
 ];
@@ -40,7 +38,7 @@ export const WEEKS: { label: string; days: DateKey[]; events: WeekEvent[] }[] =
         },
         {
           date: "2026-11-10",
-          slot: 4,
+          slot: 2,
           kind: "grade",
           title: "Projeto Integrador",
           subtitle: "Prof. André Pires",
@@ -54,17 +52,10 @@ export const WEEKS: { label: string; days: DateKey[]; events: WeekEvent[] }[] =
         },
         {
           date: "2026-11-11",
-          slot: 4,
+          slot: 2,
           kind: "grade",
           title: "Engenharia de Software",
           subtitle: "Profa. Marina Duarte",
-        },
-        {
-          date: "2026-11-13",
-          slot: 2,
-          kind: "grade",
-          title: "Banco de Dados",
-          subtitle: "Prof. Paulo Nogueira",
         },
       ],
     },
@@ -87,7 +78,7 @@ export const WEEKS: { label: string; days: DateKey[]; events: WeekEvent[] }[] =
         },
         {
           date: "2026-11-17",
-          slot: 4,
+          slot: 2,
           kind: "grade",
           title: "Projeto Integrador",
           subtitle: "Prof. André Pires",
@@ -101,14 +92,14 @@ export const WEEKS: { label: string; days: DateKey[]; events: WeekEvent[] }[] =
         },
         {
           date: "2026-11-18",
-          slot: 4,
+          slot: 2,
           kind: "grade",
           title: "Engenharia de Software",
           subtitle: "Profa. Marina Duarte",
         },
         {
           date: "2026-11-18",
-          slot: 5,
+          slot: 3,
           kind: "avulsa",
           title: "Semana de Tecnologia",
           subtitle: "Coordenação de SI",
@@ -122,7 +113,7 @@ export const LAB03_BUSY_2050: DateKey[] = ["2026-11-18", "2026-11-25"];
 
 /** Aulas do Lab 03 por dia de novembro, para a visão de mês. */
 export function lab03MonthDays(): Record<DateKey, CalendarDayInfo> {
-  const perWeekday = [1, 1, 2, 0, 1]; // seg, ter, qua, qui, sex
+  const perWeekday = [1, 1, 2, 0, 0]; // seg, ter, qua, qui, sex
   const days: Record<DateKey, CalendarDayInfo> = {};
   for (let i = 0; i < 30; i++) {
     const key = addDays("2026-11-01", i);

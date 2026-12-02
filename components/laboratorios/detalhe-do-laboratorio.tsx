@@ -121,7 +121,7 @@ function Conteudo({
   const dados = useDadosAgenda();
   const professor = useUsuarioDemo("professor");
   const lab = useLaboratorio(labId)!;
-  const status = useStatusDosLaboratorios(agora.data, agora.horario ?? 4).find(
+  const status = useStatusDosLaboratorios(agora.data, agora.horario ?? 2).find(
     (i) => i.lab.id === labId,
   )!.status;
   const resumo = resumoAgora(status);

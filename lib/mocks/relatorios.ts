@@ -25,7 +25,7 @@ export const RELATORIOS: Record<PeriodoDeRelatorio, Relatorio> = {
     },
     ocupacaoPorLab: [81, 62, 74, 86, 55, 41, 70, 33],
     ocupacaoNoturna: [92, 78, 88, 95, 71, 40, 84, 28],
-    ocupacaoPorTurno: [38, 46, 84],
+    ocupacaoPorTurno: [38, 84],
     demanda: [
       {
         disciplina: "Algoritmos",
@@ -84,7 +84,7 @@ export const RELATORIOS: Record<PeriodoDeRelatorio, Relatorio> = {
     },
     ocupacaoPorLab: [84, 66, 77, 88, 58, 45, 72, 35],
     ocupacaoNoturna: [94, 80, 90, 96, 74, 46, 86, 30],
-    ocupacaoPorTurno: [40, 49, 86],
+    ocupacaoPorTurno: [40, 86],
     demanda: [
       {
         disciplina: "Algoritmos",
@@ -143,7 +143,7 @@ export const RELATORIOS: Record<PeriodoDeRelatorio, Relatorio> = {
     },
     ocupacaoPorLab: [79, 60, 70, 83, 52, 12, 66, 30],
     ocupacaoNoturna: [90, 75, 84, 92, 68, 10, 80, 26],
-    ocupacaoPorTurno: [35, 44, 80],
+    ocupacaoPorTurno: [35, 80],
     demanda: [
       {
         disciplina: "Algoritmos",

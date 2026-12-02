@@ -13,7 +13,7 @@ import {
 const dados = dadosIniciais();
 const itens: LaboratorioComStatus[] = dados.laboratorios.map((lab) => ({
   lab,
-  status: statusDoLaboratorio(dados, lab.id, AGORA.data, 4),
+  status: statusDoLaboratorio(dados, lab.id, AGORA.data, 2),
 }));
 const nomes = (f: Partial<typeof SEM_FILTROS>) =>
   filtrarLaboratorios(itens, { ...SEM_FILTROS, ...f }).map((i) => i.lab.nome);

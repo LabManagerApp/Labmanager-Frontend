@@ -24,8 +24,8 @@ export type Relatorio = {
   /** Ocupação (%) de cada laboratório, na ordem de `laboratorios`. */
   ocupacaoPorLab: number[];
   ocupacaoNoturna: number[];
-  /** Manhã, tarde e noite, em %. */
-  ocupacaoPorTurno: [number, number, number];
+  /** Manhã e noite, em %. */
+  ocupacaoPorTurno: [number, number];
   demanda: {
     disciplina: string;
     curso: string;
@@ -40,7 +40,7 @@ export type Relatorio = {
   }[];
 };
 
-export const NOMES_DOS_TURNOS = ["Manhã", "Tarde", "Noite"] as const;
+export const NOMES_DOS_TURNOS = ["Manhã", "Noite"] as const;
 
 export type FaixaDaOcupacao = "alta" | "media" | "baixa";
 

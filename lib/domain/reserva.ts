@@ -20,7 +20,7 @@ import {
   softwaresFaltando,
 } from "./conflito";
 import { diasLetivos } from "./disponibilidade";
-import { textoDosHorarios } from "./horarios";
+import { HORARIOS, textoDosHorarios } from "./horarios";
 import { planoDasDatas } from "./plano";
 import type {
   Agora,
@@ -302,7 +302,7 @@ export function formularioInicial(
     diasDaSemana: [2],
     datasExcluidas: [],
     data: addDays(ctx.agora.data, 6),
-    horarios: [5],
+    horarios: [3],
     labId: "lab-03",
     administradorEscolhe: false,
     disciplina: "Interação Humano-Computador",
@@ -357,7 +357,7 @@ export function escolhasDaUrl(
     params.get("horario") !== null &&
     Number.isInteger(horario) &&
     horario >= 0 &&
-    horario <= 5
+    horario < HORARIOS.length
   ) {
     mudancas.horarios = [horario];
   }

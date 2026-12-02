@@ -42,7 +42,7 @@ describe("lista", () => {
   it("quando e período como no protótipo", () => {
     expect(quandoDaSolicitacao(s("r9"))).toBe("Quartas, 18h45–20h25");
     expect(periodoDaSolicitacao(s("r9"))).toBe("05 ago a 09 dez");
-    expect(quandoDaSolicitacao(s("r5"))).toBe("Seg, 23 nov · 15h20–17h00");
+    expect(quandoDaSolicitacao(s("r5"))).toBe("Seg, 23 nov · 09h40–11h20");
     expect(periodoDaSolicitacao(s("r5"))).toBe("Data única");
   });
 

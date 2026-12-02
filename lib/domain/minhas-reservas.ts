@@ -74,7 +74,7 @@ export function diasDaGrade(datas: DateKey[]): string {
 
 /**
  * "Quartas, 18h45–20h25", "Terças e quintas, 18h45–22h15" (grade) ou
- * "Seg, 23 nov · 15h20–17h00" (avulsa).
+ * "Seg, 23 nov · 20h35–22h15" (avulsa).
  */
 export function quandoDaSolicitacao(s: Solicitacao): string {
   if (s.tipo === "avulsa") {

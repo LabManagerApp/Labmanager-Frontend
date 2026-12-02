@@ -64,7 +64,7 @@ export function TelaLaboratorios({
 }) {
   const agora = useAgora();
   const laboratorios = useLaboratorios();
-  const todos = useStatusDosLaboratorios(agora.data, agora.horario ?? 4);
+  const todos = useStatusDosLaboratorios(agora.data, agora.horario ?? 2);
   const [filtro, setFiltro] = React.useState<FiltroDeLaboratorios>(SEM_FILTROS);
   const [visao, setVisao] = React.useState<"cards" | "lista">("cards");
 

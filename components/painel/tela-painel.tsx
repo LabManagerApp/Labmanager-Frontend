@@ -84,7 +84,7 @@ export function TelaPainel({
   const [proximaSemana, setProximaSemana] = React.useState(false);
 
   const resumo = resumoDasPendentes(dados, agora.data);
-  const status = useStatusDosLaboratorios(agora.data, agora.horario ?? 4);
+  const status = useStatusDosLaboratorios(agora.data, agora.horario ?? 2);
   const livresAgora = contarLivres(status);
   const progresso = progressoDoSemestre(
     semestre.inicio,
@@ -421,7 +421,7 @@ export function TelaPainel({
                     key={celula.data}
                     role="img"
                     aria-label={`${linha.nome}, ${formatShortDate(celula.data)}: ${celula.ocupados} de ${celula.horarios.length} horários ocupados`}
-                    className="grid grid-cols-6 gap-0.5"
+                    className="grid grid-cols-4 gap-0.5"
                   >
                     {celula.horarios.map((h, i) => (
                       <span
@@ -456,7 +456,7 @@ export function TelaPainel({
           ))}
         </ul>
         <p className="text-body-sm text-ink-muted">
-          Cada dia mostra os 6 horários, da manhã à noite.
+          Cada dia mostra os 4 horários, de manhã e à noite.
         </p>
       </Card>
     </div>

@@ -61,7 +61,7 @@ function Titulo({ children }: { children: React.ReactNode }) {
   );
 }
 
-type Escolha = "agora" | "tarde" | "amanha";
+type Escolha = "agora" | "depois" | "amanha";
 
 function AbaAgora() {
   const agora = useAgora();
@@ -72,8 +72,8 @@ function AbaAgora() {
     Escolha,
     { rotulo: string; data: DateKey; horario: number }
   > = {
-    agora: { rotulo: "Agora", data: agora.data, horario: agora.horario ?? 4 },
-    tarde: { rotulo: inicioDoHorario(5), data: agora.data, horario: 5 },
+    agora: { rotulo: "Agora", data: agora.data, horario: agora.horario ?? 2 },
+    depois: { rotulo: inicioDoHorario(3), data: agora.data, horario: 3 },
     amanha: { rotulo: "Amanhã cedo", data: "2026-11-13", horario: 0 },
   };
   const momento = momentos[escolha];
@@ -151,7 +151,7 @@ function AbaAgora() {
 function AbaLabs() {
   const agora = useAgora();
   // O status não é exibido aqui; só a lista com os recursos de cada laboratório.
-  const itens = useStatusDosLaboratorios(agora.data, agora.horario ?? 4);
+  const itens = useStatusDosLaboratorios(agora.data, agora.horario ?? 2);
   return (
     <>
       <Titulo>Laboratórios</Titulo>

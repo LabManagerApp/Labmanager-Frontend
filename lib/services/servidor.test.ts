@@ -53,14 +53,14 @@ describe("laboratórios", () => {
 });
 
 describe("agenda do laboratório", () => {
-  it("a semana de 9 a 13 nov do Lab 03 tem 5 aulas de grade", () => {
+  it("a semana de 9 a 13 nov do Lab 03 tem 4 aulas de grade", () => {
     const eventos = agendaDoLaboratorio(
       dados,
       "lab-03",
       "2026-11-09",
       "2026-11-13",
     );
-    expect(eventos).toHaveLength(5);
+    expect(eventos).toHaveLength(4);
     expect(eventos[0]).toEqual({
       data: "2026-11-09",
       horario: 0,
@@ -94,7 +94,7 @@ describe("agenda do laboratório", () => {
       "2026-11-09",
       "2026-11-09",
     );
-    expect(manutencao).toHaveLength(6);
+    expect(manutencao).toHaveLength(4);
     expect(manutencao[0]).toMatchObject({
       tipo: "manutencao",
       responsavel: null,

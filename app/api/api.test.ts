@@ -83,7 +83,7 @@ describe("GET /api/laboratorios/[id]/agenda", () => {
     expect(status).toBe(200);
     expect(json.periodo).toEqual({ inicio: "2026-11-09", fim: "2026-11-13" });
     expect(json.laboratorio).toEqual({ id: "lab-03", nome: "Lab 03" });
-    expect(json.total).toBe(5);
+    expect(json.total).toBe(4);
   });
 
   it("aceita um intervalo", async () => {
@@ -147,7 +147,7 @@ describe("GET /api/solicitacoes e /api/reservas", () => {
 
   it("lista e filtra reservas", async () => {
     const todas = await corpo(await reservas(req("/api/reservas")));
-    expect(todas.json.total).toBe(30);
+    expect(todas.json.total).toBe(28);
     const dia = await corpo(
       await reservas(req("/api/reservas?labId=lab-03&data=2026-11-18")),
     );

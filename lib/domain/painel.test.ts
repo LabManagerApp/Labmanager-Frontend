@@ -69,15 +69,15 @@ describe("o que o sistema sugere para cada pendente", () => {
 describe("mapa de ocupação", () => {
   const mapa = mapaDeOcupacao(dados, "2026-11-09");
 
-  it("8 laboratórios por 5 dias por 6 horários", () => {
+  it("8 laboratórios por 5 dias por 4 horários", () => {
     expect(mapa).toHaveLength(8);
     expect(mapa[0].dias).toHaveLength(5);
-    expect(mapa[0].dias[0].horarios).toHaveLength(6);
+    expect(mapa[0].dias[0].horarios).toHaveLength(4);
   });
 
   it("marca aula, livre e manutenção", () => {
     const lab01 = mapa[0];
-    expect(lab01.dias[0].horarios[4]).toEqual({
+    expect(lab01.dias[0].horarios[2]).toEqual({
       situacao: "aula",
       descricao: "18h45 · Programação Web",
     });
@@ -86,7 +86,7 @@ describe("mapa de ocupação", () => {
     expect(
       lab06.dias[0].horarios.every((h) => h.situacao === "manutencao"),
     ).toBe(true);
-    expect(lab06.dias[0].ocupados).toBe(6);
+    expect(lab06.dias[0].ocupados).toBe(4);
   });
 
   it("feriado é livre o dia todo", () => {

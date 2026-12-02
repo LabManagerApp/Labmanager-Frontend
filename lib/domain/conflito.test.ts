@@ -35,20 +35,20 @@ describe("datas da grade", () => {
 describe("conflito", () => {
   it("grade de quarta às 20h35 no Lab 03 conflita em 18 e 25 nov", () => {
     const datas = datasDaGrade(dados, 2, "2026-11-16", "2026-12-09");
-    expect(datasEmConflito(dados, "lab-03", datas, [5])).toEqual([
+    expect(datasEmConflito(dados, "lab-03", datas, [3])).toEqual([
       "2026-11-18",
       "2026-11-25",
     ]);
   });
 
   it("avulsa sem conflito", () => {
-    expect(datasEmConflito(dados, "lab-03", ["2026-11-19"], [5])).toEqual([]);
+    expect(datasEmConflito(dados, "lab-03", ["2026-11-19"], [3])).toEqual([]);
   });
 
   it("verifica capacidade e conflitos juntos", () => {
     const v = verificarLaboratorio(dados, "lab-08", {
       datas: ["2026-11-23"],
-      horarios: [4],
+      horarios: [2],
       alunos: 30,
     });
     expect(v).toMatchObject({ comporta: false, conflitos: [], ok: false });
@@ -85,7 +85,7 @@ describe("melhor laboratório", () => {
     expect(
       melhorLaboratorio(dados, {
         datas: ["2026-11-16"],
-        horarios: [4],
+        horarios: [2],
         alunos: 60,
       }),
     ).toBeNull();
@@ -98,7 +98,7 @@ describe("alternativas no formulário", () => {
     const alts = alternativas(dados, {
       labAtual: "lab-03",
       datas,
-      horarios: [5],
+      horarios: [3],
       alunos: 34,
       projetor: true,
       softwares: ["VS Code"],

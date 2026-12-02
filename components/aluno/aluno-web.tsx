@@ -86,7 +86,7 @@ export function AlunoWeb() {
   const { feriados } = useDadosAgenda();
   const semestre = useSemestre();
   const dias = useDiasLetivos("2026-11-09", semestre.fim);
-  const horarioDeAgora = agora.horario ?? 4;
+  const horarioDeAgora = agora.horario ?? 2;
 
   const [dia, setDia] = React.useState<DateKey>(agora.data);
   const [horario, setHorario] = React.useState(horarioDeAgora);

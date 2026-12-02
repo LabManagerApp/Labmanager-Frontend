@@ -15,14 +15,14 @@ const agora = horarioAtual(AGORA)!; // 19h00
 
 describe("horário atual", () => {
   it("quinta, 12 nov, 19h00 é o horário das 18h45–20h25", () => {
-    expect(agora).toBe(4);
+    expect(agora).toBe(2);
     expect(horarioAtual({ data: "2026-11-12", hora: "12:00" })).toBeNull();
   });
 });
 
 describe("ocupação", () => {
   it("encontra aula de grade pelo dia da semana", () => {
-    const o = ocupacao(dados, "lab-01", "2026-11-12", 4);
+    const o = ocupacao(dados, "lab-01", "2026-11-12", 2);
     expect(o).toMatchObject({
       tipo: "grade",
       disciplina: "Estrutura de Dados",
@@ -31,7 +31,7 @@ describe("ocupação", () => {
   });
 
   it("reserva avulsa vem antes da grade", () => {
-    expect(ocupacao(dados, "lab-03", "2026-11-18", 5)).toMatchObject({
+    expect(ocupacao(dados, "lab-03", "2026-11-18", 3)).toMatchObject({
       tipo: "avulsa",
       disciplina: "Semana de Tecnologia",
       responsavel: "Coordenação de SI",
@@ -40,7 +40,7 @@ describe("ocupação", () => {
 
   it("feriado e fim de semana ficam livres", () => {
     expect(ocupacao(dados, "lab-03", "2026-11-20", 2)).toBeNull(); // sexta, feriado
-    expect(ocupacao(dados, "lab-01", "2026-11-14", 4)).toBeNull(); // sábado
+    expect(ocupacao(dados, "lab-01", "2026-11-14", 2)).toBeNull(); // sábado
   });
 
   it("manutenção ocupa todos os horários dos dias úteis do período", () => {
@@ -52,12 +52,12 @@ describe("ocupação", () => {
   });
 
   it("grade não passa do fim do semestre", () => {
-    expect(ocupacao(dados, "lab-03", "2026-12-09", 4)).not.toBeNull();
-    expect(ocupacao(dados, "lab-03", "2026-12-16", 4)).toBeNull();
+    expect(ocupacao(dados, "lab-03", "2026-12-09", 2)).not.toBeNull();
+    expect(ocupacao(dados, "lab-03", "2026-12-16", 2)).toBeNull();
   });
 
   it("aula cancelada libera o laboratório", () => {
-    expect(ocupacao(dados, "lab-08", "2026-11-05", 4)).toBeNull();
+    expect(ocupacao(dados, "lab-08", "2026-11-05", 2)).toBeNull();
   });
 });
 
@@ -97,7 +97,7 @@ describe("eventos da semana", () => {
     const eventos = eventosDoLaboratorio(dados, "lab-03", ["2026-11-27"]);
     expect(eventos).toContainEqual({
       data: "2026-11-27",
-      horario: 4,
+      horario: 2,
       tipo: "pendente",
       titulo: "Minicurso de Python",
       subtitulo: "Aguardando aprovação",
@@ -119,7 +119,7 @@ describe("eventos da semana", () => {
     expect(eventos.some((e) => e.tipo === "pendente")).toBe(false);
   });
 
-  it("a semana de 9 a 13 nov do Lab 03 tem 5 aulas de grade", () => {
+  it("a semana de 9 a 13 nov do Lab 03 tem 4 aulas de grade", () => {
     const dias = [
       "2026-11-09",
       "2026-11-10",
@@ -128,7 +128,7 @@ describe("eventos da semana", () => {
       "2026-11-13",
     ];
     const eventos = eventosDoLaboratorio(dados, "lab-03", dias);
-    expect(eventos).toHaveLength(5);
+    expect(eventos).toHaveLength(4);
     expect(eventos.every((e) => e.tipo === "grade")).toBe(true);
   });
 });
@@ -147,7 +147,7 @@ describe("calendário do mês", () => {
     const hoje = aulasDoDia(dados, "2026-11-12");
     expect(hoje.some((a) => a.labId === "lab-06")).toBe(false);
     expect(
-      hoje.find((a) => a.labId === "lab-01" && a.horario === 4)?.disciplina,
+      hoje.find((a) => a.labId === "lab-01" && a.horario === 2)?.disciplina,
     ).toBe("Estrutura de Dados");
   });
 });
