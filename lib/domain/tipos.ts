@@ -7,7 +7,7 @@ import type { DateKey } from "@/lib/date";
 
 export type { DateKey };
 
-/** Índice do horário de aula em HORARIOS (0 = 07h40 … 5 = 20h35). */
+/** Índice do horário de aula em HORARIOS (0 = 07h40 … 3 = 20h35). */
 export type HorarioId = number;
 
 /**
@@ -100,7 +100,7 @@ export type Solicitacao = {
   alunos: number;
   tipo: TipoReserva;
   /**
-   * Horários pedidos, em ordem (ex.: [4, 5] para 18h45–22h15). Valem para
+   * Horários pedidos, em ordem (ex.: [2, 3] para 18h45–22h15). Valem para
    * todas as datas. Na aprovação, cada horário vira uma Reserva.
    */
   horarios: HorarioId[];

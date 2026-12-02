@@ -13,7 +13,7 @@ const nomes = (r: ReturnType<typeof laboratoriosLivres>) =>
 
 describe("prancheta", () => {
   it("lista os 5 livres às 19h00 de quinta, os que atendem primeiro", () => {
-    const r = laboratoriosLivres(dados, AGORA.data, 4, pedido);
+    const r = laboratoriosLivres(dados, AGORA.data, 2, pedido);
     expect(nomes(r)).toEqual([
       "Lab 03",
       "Lab 07",
@@ -25,14 +25,14 @@ describe("prancheta", () => {
   });
 
   it("descreve o que atende e o que não atende", () => {
-    const r = laboratoriosLivres(dados, AGORA.data, 4, pedido);
+    const r = laboratoriosLivres(dados, AGORA.data, 2, pedido);
     expect(r[0].nota).toBe("Comporta 38 alunos e tem projetor");
     expect(r[2].nota).toBe("Faltam 2 lugares e não tem projetor");
     expect(r[4].nota).toBe("Faltam 10 lugares e não tem projetor");
   });
 
   it("sem exigir projetor, só conta a capacidade", () => {
-    const r = laboratoriosLivres(dados, AGORA.data, 4, {
+    const r = laboratoriosLivres(dados, AGORA.data, 2, {
       alunos: 30,
       projetor: false,
     });
@@ -46,7 +46,7 @@ describe("prancheta", () => {
   });
 
   it("ordena por capacidade, do maior para o menor", () => {
-    const r = laboratoriosLivres(dados, AGORA.data, 4, pedido, "capacidade");
+    const r = laboratoriosLivres(dados, AGORA.data, 2, pedido, "capacidade");
     expect(nomes(r)).toEqual([
       "Lab 07",
       "Lab 03",
@@ -76,6 +76,6 @@ describe("prancheta", () => {
   });
 
   it("conta os livres de cada horário do dia", () => {
-    expect(livresPorHorario(dados, AGORA.data)).toEqual([7, 5, 7, 7, 5, 5]);
+    expect(livresPorHorario(dados, AGORA.data)).toEqual([7, 5, 5, 5]);
   });
 });

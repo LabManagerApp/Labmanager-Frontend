@@ -96,7 +96,7 @@ export type SituacaoDoHorario = "livre" | "aula" | "manutencao";
 export type CelulaDoMapa = {
   data: DateKey;
   horarios: { situacao: SituacaoDoHorario; descricao: string }[];
-  /** Quantos dos 6 horários têm aula ou manutenção. */
+  /** Quantos dos 4 horários têm aula ou manutenção. */
   ocupados: number;
 };
 

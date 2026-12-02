@@ -36,7 +36,7 @@ describe("aprovar", () => {
       texto: "Aprovada, Lab 07 atribuído",
       autorId: admin,
     });
-    expect(ocupacao(estado, "lab-07", "2026-11-16", 4)).toMatchObject({
+    expect(ocupacao(estado, "lab-07", "2026-11-16", 2)).toMatchObject({
       tipo: "grade",
       disciplina: "Banco de Dados",
       responsavel: "Prof. Paulo Nogueira",
@@ -97,8 +97,8 @@ describe("cancelar", () => {
       agora: AGORA,
       autorId: professora,
     });
-    expect(ocupacao(estado, "lab-03", "2026-11-18", 4)).toBeNull();
-    expect(ocupacao(estado, "lab-03", "2026-11-25", 4)).not.toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 2)).toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-11-25", 2)).not.toBeNull();
     expect(solicitacao(estado, "r9").historico[0].texto).toBe(
       "Aula de 18 nov cancelada",
     );
@@ -137,7 +137,7 @@ describe("cancelar", () => {
     expect(solicitacao(estado, "r6").historico[0].texto).toBe(
       "Reserva cancelada",
     );
-    expect(ocupacao(estado, "lab-07", "2026-11-25", 4)).toBeNull();
+    expect(ocupacao(estado, "lab-07", "2026-11-25", 2)).toBeNull();
   });
 
   it("cancelar todas deixa de fora a aula que está a menos de 24 horas", () => {
@@ -152,8 +152,8 @@ describe("cancelar", () => {
     expect(solicitacao(estado, "r7").historico[0].texto).toBe(
       "Aulas canceladas, menos a de 12 nov (fora do prazo)",
     );
-    expect(ocupacao(estado, "lab-02", "2026-11-12", 5)).not.toBeNull();
-    expect(ocupacao(estado, "lab-02", "2026-11-19", 5)).toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-12", 3)).not.toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-19", 3)).toBeNull();
   });
 
   it("não cancela nada quando todas as restantes estão fora do prazo", () => {
@@ -175,9 +175,9 @@ describe("cancelar", () => {
       autorId: professora,
     });
     expect(solicitacao(estado, "r9").status).toBe("cancelada");
-    expect(ocupacao(estado, "lab-03", "2026-11-11", 4)).not.toBeNull();
-    expect(ocupacao(estado, "lab-03", "2026-11-18", 4)).toBeNull();
-    expect(ocupacao(estado, "lab-03", "2026-12-09", 4)).toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-11-11", 2)).not.toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 2)).toBeNull();
+    expect(ocupacao(estado, "lab-03", "2026-12-09", 2)).toBeNull();
   });
 
   it("cancela uma solicitação pendente", () => {
@@ -206,7 +206,7 @@ describe("criar solicitação", () => {
         curso: "Sistemas de Informação · 6º semestre · Noturno",
         alunos: 34,
         tipo: "grade",
-        horarios: [5],
+        horarios: [3],
         datas: ["2026-12-02", "2026-12-09"],
         labPreferido: "lab-04",
         projetor: true,
@@ -252,7 +252,7 @@ describe("salvar laboratório", () => {
       44,
     );
     // A manutenção nova fecha o laboratório nesse dia.
-    expect(ocupacao(estado, "lab-03", "2026-11-18", 5)?.tipo).toBe(
+    expect(ocupacao(estado, "lab-03", "2026-11-18", 3)?.tipo).toBe(
       "manutencao",
     );
   });
@@ -300,7 +300,7 @@ describe("pedido com dois horários", () => {
     curso: "Sistemas de Informação · 5º semestre · Noturno",
     alunos: 40,
     tipo: "grade" as const,
-    horarios: [4, 5],
+    horarios: [2, 3],
     datas: ["2026-12-02", "2026-12-09"],
     labPreferido: "lab-07",
     projetor: true,
@@ -326,10 +326,10 @@ describe("pedido com dois horários", () => {
     expect(
       estado.reservas.filter((r) => r.solicitacaoId === "r12"),
     ).toHaveLength(2);
-    expect(ocupacao(estado, "lab-07", "2026-12-02", 4)).toMatchObject({
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 2)).toMatchObject({
       disciplina: "Engenharia de Software",
     });
-    expect(ocupacao(estado, "lab-07", "2026-12-02", 5)).toMatchObject({
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 3)).toMatchObject({
       disciplina: "Engenharia de Software",
     });
   });
@@ -357,9 +357,9 @@ describe("pedido com dois horários", () => {
         autorId: professora,
       },
     );
-    expect(ocupacao(estado, "lab-07", "2026-12-02", 4)).toBeNull();
-    expect(ocupacao(estado, "lab-07", "2026-12-02", 5)).toBeNull();
-    expect(ocupacao(estado, "lab-07", "2026-12-09", 5)).not.toBeNull();
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 2)).toBeNull();
+    expect(ocupacao(estado, "lab-07", "2026-12-02", 3)).toBeNull();
+    expect(ocupacao(estado, "lab-07", "2026-12-09", 3)).not.toBeNull();
   });
 });
 
@@ -393,7 +393,7 @@ describe("cancelamento pela coordenação", () => {
       texto: `Reserva cancelada: ${motivo}`,
       autorId: coordenadora,
     });
-    expect(ocupacao(estado, "lab-02", "2026-11-13", 4)).toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-13", 2)).toBeNull();
   });
 
   it("cancela uma aula da grade e o resto continua", () => {
@@ -410,8 +410,8 @@ describe("cancelamento pela coordenação", () => {
     expect(solicitacao(estado, "r7").historico[0].texto).toBe(
       `Aula de 12 nov cancelada: ${motivo}`,
     );
-    expect(ocupacao(estado, "lab-02", "2026-11-12", 5)).toBeNull();
-    expect(ocupacao(estado, "lab-02", "2026-11-19", 5)).not.toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-12", 3)).toBeNull();
+    expect(ocupacao(estado, "lab-02", "2026-11-19", 3)).not.toBeNull();
   });
 
   it("sem justificativa ou com aula que já passou, não muda nada", () => {
@@ -452,14 +452,14 @@ describe("calendário do semestre", () => {
       },
     });
     expect(comFeriado.feriados).toContain("2026-11-18");
-    expect(ocupacao(comFeriado, "lab-03", "2026-11-18", 4)).toBeNull();
+    expect(ocupacao(comFeriado, "lab-03", "2026-11-18", 2)).toBeNull();
 
     const semFeriado = reducer(comFeriado, {
       tipo: "removerPeriodoSemAula",
       id: "p-x",
     });
     expect(semFeriado.feriados).not.toContain("2026-11-18");
-    expect(ocupacao(semFeriado, "lab-03", "2026-11-18", 4)).not.toBeNull();
+    expect(ocupacao(semFeriado, "lab-03", "2026-11-18", 2)).not.toBeNull();
   });
 
   it("salva o semestre com outro prazo de grade", () => {

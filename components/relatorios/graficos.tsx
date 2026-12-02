@@ -121,7 +121,7 @@ export function GraficoDeOcupacaoPorLab({
   );
 }
 
-/** Ocupação de manhã, tarde e noite, em colunas. */
+/** Ocupação de manhã e noite, em colunas. */
 export function GraficoDeOcupacaoPorTurno({
   dados,
   legenda,

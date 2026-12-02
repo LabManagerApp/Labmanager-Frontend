@@ -13,17 +13,17 @@ import {
 
 describe("vários horários", () => {
   it("horários seguidos viram um intervalo só", () => {
-    expect(rotuloDosHorarios([5, 4])).toBe("18h45–22h15");
-    expect(textoDosHorarios([4, 5])).toBe("das 18h45 às 22h15");
+    expect(rotuloDosHorarios([3, 2])).toBe("18h45–22h15");
+    expect(textoDosHorarios([2, 3])).toBe("das 18h45 às 22h15");
   });
 
   it("horários com intervalo aparecem separados", () => {
-    expect(rotuloDosHorarios([0, 2, 3])).toBe("07h40–09h20 e 13h30–17h00");
-    expect(textoDosHorarios([0, 2])).toBe("em 07h40–09h20 e 13h30–15h10");
+    expect(rotuloDosHorarios([0, 2, 3])).toBe("07h40–09h20 e 18h45–22h15");
+    expect(textoDosHorarios([0, 2])).toBe("em 07h40–09h20 e 18h45–20h25");
   });
 
   it("o prazo conta pelo primeiro horário", () => {
-    expect(primeiroHorario([5, 4])).toBe(4);
+    expect(primeiroHorario([3, 2])).toBe(2);
   });
 });
 

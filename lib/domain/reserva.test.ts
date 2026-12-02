@@ -161,7 +161,7 @@ describe("solicitação enviada", () => {
       curso: "Sistemas de Informação · 6º semestre · Noturno",
       alunos: 34,
       tipo: "grade",
-      horarios: [5],
+      horarios: [3],
       datas: ["2026-11-18", "2026-11-25", "2026-12-02", "2026-12-09"],
       planoDasAulas: undefined,
       labPreferido: "lab-04",
@@ -184,19 +184,19 @@ describe("links para a tela", () => {
     const link = linkDeNovaReserva({
       labId: "lab-05",
       data: "2026-11-19",
-      horario: 4,
+      horario: 2,
       alunos: 30,
       projetor: false,
     });
     expect(link).toBe(
-      "/reservas/nova?lab=lab-05&tipo=avulsa&data=2026-11-19&horario=4&alunos=30&projetor=0",
+      "/reservas/nova?lab=lab-05&tipo=avulsa&data=2026-11-19&horario=2&alunos=30&projetor=0",
     );
     const params = new URL(link, "http://x").searchParams;
     expect(escolhasDaUrl(params, dados, ctx)).toEqual({
       labId: "lab-05",
       tipo: "avulsa",
       data: "2026-11-19",
-      horarios: [4],
+      horarios: [2],
       alunos: "30",
       projetor: false,
     });
@@ -267,8 +267,8 @@ describe("grade como na planilha do professor", () => {
   });
 
   it("dois horários seguidos: conflita se qualquer um estiver ocupado", () => {
-    const f = { ...form, ...alternarHorario(form, 4) };
-    expect(f.horarios).toEqual([4, 5]);
+    const f = { ...form, ...alternarHorario(form, 2) };
+    expect(f.horarios).toEqual([2, 3]);
     const a = analisarReserva(dados, f, ctx);
     expect(a.conflitos.map((c) => c.data)).toEqual(
       expect.arrayContaining(["2026-11-18", "2026-11-25"]),

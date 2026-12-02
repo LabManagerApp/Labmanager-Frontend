@@ -99,7 +99,7 @@ export function WeekGridDemo() {
   const [week, setWeek] = React.useState(0);
   const [selected, setSelected] = React.useState<WeekCell | null>({
     date: TODAY,
-    slot: 4,
+    slot: 2,
   });
   const current = WEEKS[week];
   const event = selected

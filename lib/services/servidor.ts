@@ -49,7 +49,7 @@ function comStatusAgora(
   dados: DadosAgenda,
   lab: Laboratorio,
 ): LaboratorioNaApi {
-  const s = statusDoLaboratorio(dados, lab.id, AGORA.data, 4);
+  const s = statusDoLaboratorio(dados, lab.id, AGORA.data, 2);
   return { ...lab, statusAgora: { estado: s.estado, detalhe: s.detalhe } };
 }
 
