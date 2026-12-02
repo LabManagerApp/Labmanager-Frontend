@@ -13,7 +13,11 @@ import {
 } from "@/lib/date";
 
 import { ocupacao } from "./agenda";
-import { escolhaInicial, verificarLaboratorio } from "./conflito";
+import {
+  escolhaInicial,
+  softwaresFaltando,
+  verificarLaboratorio,
+} from "./conflito";
 import { HORARIOS, inicioDoHorario } from "./horarios";
 import type { DadosAgenda, Solicitacao } from "./tipos";
 
@@ -59,6 +63,8 @@ export type AnaliseDaPendente = {
   conflitoComPreferido: boolean;
   /** Dá para aprovar direto, sem o administrador resolver nada. */
   podeAprovar: boolean;
+  /** Softwares pedidos que o laboratório de "Aprovar" não tem. */
+  softwaresFaltando: string[];
 };
 
 export function analisarPendente(
@@ -76,8 +82,10 @@ export function analisarPendente(
   const escolha = escolhaInicial(dados, pedido);
   const conflitoComPreferido =
     !!s.labPreferido && !verificarLaboratorio(dados, s.labPreferido, pedido).ok;
+  const lab = dados.laboratorios.find((l) => l.id === escolha);
   return {
     escolha,
+    softwaresFaltando: lab ? softwaresFaltando(lab, s.softwares ?? []) : [],
     conflitoComPreferido,
     podeAprovar: !conflitoComPreferido && escolha !== null,
   };

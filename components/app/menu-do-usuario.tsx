@@ -57,11 +57,11 @@ export function MenuDoUsuario({ perfil }: { perfil: Perfil }) {
         >
           {iniciais(usuario.nome)}
         </span>
-        <span className="hidden text-[13px] leading-[18px] sm:block">
+        <span className="hidden text-[13px] leading-[18px] sm:block lg:hidden xl:block">
           <span className="block font-medium">{usuario.nome}</span>
           <span className="block text-ink-muted">{usuario.cargo}</span>
         </span>
-        <span className="sr-only sm:hidden">
+        <span className="sr-only sm:hidden lg:inline xl:hidden">
           {usuario.nome}, {usuario.cargo}
         </span>
         <ChevronDown

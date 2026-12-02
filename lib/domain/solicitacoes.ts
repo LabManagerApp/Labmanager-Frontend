@@ -6,9 +6,11 @@ import { formatDateList } from "@/lib/date";
 
 import { nomeDoUsuario } from "./agenda";
 import {
+  avisoDeSoftware,
   escolhaInicial,
   ocupacaoNosHorarios,
   opcoesParaAprovacao,
+  softwaresFaltando,
   type VerificacaoDoLaboratorio,
 } from "./conflito";
 import type { DadosAgenda, Solicitacao, TipoReserva } from "./tipos";
@@ -98,6 +100,8 @@ export type OpcaoDeAtribuicao = {
   /** Só dá para atribuir os que atendem ao pedido. */
   atende: boolean;
   detalhe: string;
+  /** Software pedido que falta: avisa, mas não impede a aprovação. */
+  aviso?: string;
   selo: { texto: string; estado: "livre" | "conflito" };
 };
 
@@ -109,6 +113,7 @@ function descreverOpcao(
   const prefixo =
     v.lab.id === s.labPreferido ? "Preferência do professor · " : "";
   let detalhe: string;
+  let aviso: string | undefined;
   let selo: OpcaoDeAtribuicao["selo"];
 
   if (!v.comporta) {
@@ -123,7 +128,14 @@ function descreverOpcao(
     }`;
     selo = { texto: "Conflito", estado: "conflito" };
   } else {
-    detalhe = `${v.lab.local}${v.lab.projetor ? " · Projetor" : ""} · ${v.lab.softwares.slice(0, 2).join(", ")}`;
+    const pedidos = s.softwares ?? [];
+    // Os softwares pedidos aparecem primeiro entre os dois mostrados.
+    const mostrados = [
+      ...v.lab.softwares.filter((x) => pedidos.includes(x)),
+      ...v.lab.softwares.filter((x) => !pedidos.includes(x)),
+    ].slice(0, 2);
+    detalhe = `${v.lab.local}${v.lab.projetor ? " · Projetor" : ""} · ${mostrados.join(", ")}`;
+    aviso = avisoDeSoftware(softwaresFaltando(v.lab, pedidos));
     selo = {
       texto: s.datas.length > 1 ? `Livre nas ${s.datas.length} datas` : "Livre",
       estado: "livre",
@@ -135,6 +147,7 @@ function descreverOpcao(
     capacidade: v.lab.capacidade,
     atende: v.ok,
     detalhe: prefixo + detalhe,
+    aviso,
     selo,
   };
 }

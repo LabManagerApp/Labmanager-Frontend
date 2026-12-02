@@ -10,12 +10,15 @@ export function ItemDeSolicitacao({
   iniciais,
   titulo,
   detalhe,
+  aviso,
   children,
   className,
 }: {
   iniciais: string;
   titulo: string;
   detalhe: string;
+  /** Ressalva a conferir antes de decidir. */
+  aviso?: string;
   /** Ações ou selo, à direita. */
   children?: React.ReactNode;
   className?: string;
@@ -36,6 +39,9 @@ export function ItemDeSolicitacao({
       <div className="min-w-0 flex-[1_1_200px]">
         <p className="truncate text-sm font-medium">{titulo}</p>
         <p className="truncate text-xs text-ink-muted">{detalhe}</p>
+        {aviso ? (
+          <p className="text-xs font-medium text-warning">{aviso}</p>
+        ) : null}
       </div>
       {children ? (
         <div className="flex flex-none items-center gap-2">{children}</div>
