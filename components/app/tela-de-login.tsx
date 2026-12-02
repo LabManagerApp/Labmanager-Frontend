@@ -4,7 +4,8 @@ import * as React from "react";
 import { Lock, Mail } from "lucide-react";
 import { cn } from "cn";
 
-import { Logo } from "@/components/logo";
+import { Rodape } from "@/components/app/rodape";
+import { Marcas } from "@/components/marcas";
 import { SegmentedControl } from "@/components/segmented-control";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -113,7 +114,7 @@ export function TelaDeLogin() {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[1376px] flex-1 flex-wrap gap-8 px-4 py-8 sm:px-8 sm:pb-12">
       <div className="flex min-w-0 flex-[1_1_420px] flex-col justify-between gap-12 py-4">
-        <Logo />
+        <Marcas className="flex-wrap" />
 
         <main className="mx-auto flex w-full max-w-[400px] flex-col gap-5">
           <div>
@@ -242,10 +243,7 @@ export function TelaDeLogin() {
           </p>
         </main>
 
-        <p className="text-body-sm text-ink-muted">
-          Projeto de extensão do curso de Sistemas de Informação · Universidade
-          Católica de Santos
-        </p>
+        <Rodape className="mt-0" />
       </div>
 
       <PainelDaMarca />

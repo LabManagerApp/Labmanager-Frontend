@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { BarraInferior } from "@/components/app/barra-inferior";
 import { BarraSuperior } from "@/components/app/barra-superior";
+import { Rodape } from "@/components/app/rodape";
 import { perfilDaSessao } from "@/lib/services/sessao";
 
 /** Lê o perfil do cookie e monta as barras de navegação dele. */
@@ -36,6 +37,7 @@ export default function LayoutDoApp({
       <main id="conteudo" className="flex flex-1 flex-col">
         {children}
       </main>
+      <Rodape />
     </div>
   );
 }
