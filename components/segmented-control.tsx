@@ -17,6 +17,7 @@ export function SegmentedControl<T extends string>({
   defaultValue,
   onValueChange,
   "aria-label": ariaLabel,
+  variante = "padrao",
   className,
 }: {
   options: SegmentedOption<T>[];
@@ -24,8 +25,11 @@ export function SegmentedControl<T extends string>({
   defaultValue?: T;
   onValueChange?: (value: T) => void;
   "aria-label": string;
+  /** `vidro` é para fundos escuros, como o cartão da tela de login. */
+  variante?: "padrao" | "vidro";
   className?: string;
 }) {
+  const vidro = variante === "vidro";
   const [internal, setInternal] = React.useState<T | undefined>(
     defaultValue ?? options[0]?.value,
   );
@@ -44,6 +48,7 @@ export function SegmentedControl<T extends string>({
       aria-label={ariaLabel}
       className={cn(
         "inline-flex w-fit max-w-full flex-none flex-wrap gap-0.5 rounded-md bg-surface-muted p-1",
+        vidro && "rounded-lg border border-white/35 bg-white/5",
         className,
       )}
     >
@@ -55,6 +60,8 @@ export function SegmentedControl<T extends string>({
             "rounded-sm px-3.5 py-1.5 text-[13px] leading-5 font-medium whitespace-nowrap text-ink-muted transition-colors outline-none hover:text-ink",
             "focus-visible:ring-3 focus-visible:ring-brand-soft",
             "data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-card",
+            vidro &&
+              "border border-transparent text-sm text-on-ink/85 hover:text-on-ink data-[state=on]:border-white/50 data-[state=on]:bg-white/15 data-[state=on]:text-on-ink data-[state=on]:shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]",
           )}
         >
           {option.label}

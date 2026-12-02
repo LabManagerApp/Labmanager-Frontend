@@ -2,34 +2,21 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Lock, Mail, type LucideIcon } from "lucide-react";
+import { KeyRound, Mail, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
 import fundo from "@/public/marca/fundo-login-3.webp";
+import mockup from "@/public/marca/mockup-celular.png";
 
-import { Marcas } from "@/components/marcas";
+import { Logo } from "@/components/logo";
+import { Unisantos } from "@/components/marcas";
 import { SegmentedControl } from "@/components/segmented-control";
-import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { formatShortDate } from "@/lib/date";
 import { NOME_DO_PERFIL } from "@/lib/domain/acesso";
-import { formatarHora } from "@/lib/domain/horarios";
 import type { Perfil } from "@/lib/domain/tipos";
-import {
-  useAgora,
-  useLaboratorios,
-  useStatusDosLaboratorios,
-  useUsuarioDemo,
-} from "@/lib/services";
+import { useUsuarioDemo } from "@/lib/services";
 import { entrar } from "@/lib/services/sessao";
-
-/** Laboratórios mostrados no card "Agora", como no protótipo. */
-const PREVIA = ["lab-03", "lab-01", "lab-05"];
-
-/** Etiquetas de vidro sobre o card: mesma cor de status, com brilho na borda. */
-const VIDRO =
-  "rounded-full border border-white/15 bg-linear-to-b from-white/10 to-transparent px-3 py-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] backdrop-blur-md";
 
 const PERFIS: { value: Perfil; label: string }[] = [
   { value: "aluno", label: "Aluno" },
@@ -38,83 +25,88 @@ const PERFIS: { value: Perfil; label: string }[] = [
   { value: "admin", label: "Admin" },
 ];
 
-/* ------------------------------------------------------------------ */
-/* Painel da marca                                                     */
-/* ------------------------------------------------------------------ */
+/*
+ * Linhas do título e do subtítulo com o recuo de cada uma, em px, medido
+ * na referência: a partir de 1280px o texto desce em escada acompanhando
+ * a borda do celular inclinado. Abaixo disso o texto corre normal. O
+ * espaço no fim de cada linha separa as palavras para leitores de tela.
+ */
+const TITULO = [
+  { texto: "Consulte a", recuo: 0 },
+  { texto: "disponibilidade", recuo: 26 },
+  { texto: "e reserve", recuo: 52 },
+  { texto: "laboratórios em", recuo: 86 },
+];
+const DESTAQUE = { texto: "um só lugar.", recuo: 108 };
+const SUBTITULO = [
+  { texto: "Ambiente oficial da", recuo: 135 },
+  { texto: "UniSantos para consulta,", recuo: 143 },
+  { texto: "reserva e gestão dos", recuo: 155 },
+  { texto: "laboratórios de informática.", recuo: 167 },
+];
 
-function Numero({ valor, rotulo }: { valor: number; rotulo: string }) {
+function Linha({
+  texto,
+  recuo,
+  className,
+}: {
+  texto: string;
+  recuo: number;
+  className?: string;
+}) {
   return (
-    <div className="flex flex-col-reverse gap-1">
-      <dt className="text-sm text-on-ink/80">{rotulo}</dt>
-      <dd className="text-[48px] leading-[48px] font-light tracking-[-0.02em] sm:text-[64px] sm:leading-[64px]">
-        {valor}
-      </dd>
-    </div>
+    <span
+      className={cn("xl:ml-(--recuo) xl:block", className)}
+      style={{ "--recuo": `${recuo}px` } as React.CSSProperties}
+    >
+      {texto}{" "}
+    </span>
   );
 }
 
-function PainelDaMarca() {
-  const agora = useAgora();
-  const total = useLaboratorios().length;
-  const status = useStatusDosLaboratorios(agora.data, agora.horario ?? 0);
-  const livres = status.filter((s) => s.status.estado === "livre").length;
-  const previa = PREVIA.map((id) => status.find((s) => s.lab.id === id)).filter(
-    (s) => s !== undefined,
-  );
+/* ------------------------------------------------------------------ */
+/* Vitrine: celular e título                                           */
+/* ------------------------------------------------------------------ */
 
+/*
+ * Medidas da referência (1440px), a partir do topo do cartão: o celular
+ * começa 72px abaixo, e o título 250px à direita da borda da imagem.
+ */
+function Vitrine() {
   return (
     <section
-      aria-label="Laboratórios agora"
-      className="relative isolate flex min-w-0 flex-col justify-center gap-10 overflow-hidden rounded-[28px] bg-brand p-6 text-on-ink sm:p-12 lg:min-h-[calc(100dvh-4rem)]"
+      aria-labelledby="titulo-da-vitrine"
+      className="relative flex flex-col gap-4 xl:h-[682px] xl:w-[640px] xl:self-start"
     >
+      {/* Sombra difusa atrás do celular, como na referência. */}
+      <div
+        aria-hidden="true"
+        className="absolute top-[200px] -left-[70px] hidden h-[480px] w-[380px] -rotate-[24deg] rounded-full bg-ink/15 blur-[70px] xl:block"
+      />
       <Image
-        src={fundo}
+        src={mockup}
         alt=""
-        fill
         priority
-        placeholder="blur"
-        sizes="(min-width: 1024px) 55vw, 100vw"
-        className="-z-10 object-cover"
+        sizes="500px"
+        className="absolute top-[72px] left-0 hidden w-[500px] max-w-none select-none xl:block"
       />
 
-      <p className="relative max-w-[460px] text-[28px] leading-9 tracking-[-0.01em] sm:text-page-title">
-        Consulte a disponibilidade e reserve laboratórios em um só lugar.
-      </p>
-
-      <div className="relative w-full max-w-[460px] rounded-2xl border border-white/25 bg-linear-to-br from-white/20 via-white/5 to-white/10 p-6 text-on-ink shadow-[inset_0_1px_1px_rgb(255_255_255/0.5),inset_0_-1px_1px_rgb(255_255_255/0.15),0_24px_48px_rgb(0_0_0/0.3)] backdrop-blur-xl">
-        <div className="mb-1 flex items-center justify-between gap-3">
-          <h2 className="text-card-title">Agora</h2>
-          <span className="text-body-sm text-on-ink/80">
-            {formatShortDate(agora.data)} · {formatarHora(agora.hora)}
-          </span>
-        </div>
-        <ul>
-          {previa.map(({ lab, status: s }) => (
-            <li
-              key={lab.id}
-              className="flex items-center gap-3 border-t border-white/20 py-3"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{lab.nome}</p>
-                <p className="truncate text-xs text-on-ink/80">{s.detalhe}</p>
-              </div>
-              <StatusBadge
-                status={s.estado}
-                className={cn(
-                  VIDRO,
-                  s.estado === "livre" && "bg-emerald-400/15 text-emerald-200",
-                  s.estado === "ocupado" && "bg-slate-300/10 text-slate-200",
-                )}
-              />
-            </li>
+      <div className="relative flex flex-col gap-5 xl:absolute xl:top-[55px] xl:left-[250px] xl:gap-[14px]">
+        <h2
+          id="titulo-da-vitrine"
+          className="text-[34px] leading-[1.1] font-normal tracking-[-0.02em] text-balance text-ink lg:text-[40px] xl:text-[42px] xl:leading-[44.5px] xl:whitespace-nowrap"
+        >
+          {TITULO.map((linha) => (
+            <Linha key={linha.texto} {...linha} />
           ))}
-        </ul>
+          <Linha {...DESTAQUE} className="font-semibold" />
+        </h2>
+        <p className="text-base leading-6 font-light text-ink-subtle lg:text-lg xl:text-[19px] xl:leading-6 xl:whitespace-nowrap">
+          {SUBTITULO.map((linha) => (
+            <Linha key={linha.texto} {...linha} />
+          ))}
+        </p>
       </div>
-
-      <dl className="relative flex flex-wrap gap-x-12 gap-y-6">
-        <Numero valor={livres} rotulo="labs livres agora" />
-        <Numero valor={total} rotulo="laboratórios de informática" />
-      </dl>
     </section>
   );
 }
@@ -130,28 +122,29 @@ type CampoProps = React.ComponentProps<"input"> & {
   erro?: string | null;
 };
 
+/** Campo de vidro: borda clara e fundo translúcido sobre o cartão azul. */
 function Campo({ id, rotulo, icone: Icone, erro, ...props }: CampoProps) {
   const idDoErro = `${id}-erro`;
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-label text-ink-muted">
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-[15px] font-semibold text-on-ink">
         {rotulo}
       </label>
       <div className="relative">
         <Icone
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-ink-muted"
+          className="pointer-events-none absolute top-1/2 left-5 z-10 size-5 -translate-y-1/2 text-on-ink"
         />
         <input
           id={id}
           aria-invalid={erro ? true : undefined}
           aria-describedby={erro ? idDoErro : undefined}
-          className="h-11 w-full rounded-md border border-border-strong bg-surface pr-3 pl-10 text-body text-ink outline-none placeholder:text-ink-subtle focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand-soft aria-invalid:border-danger"
+          className="h-14 w-full rounded-xl border border-white/40 bg-white/5 pr-4 pl-14 text-body text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] backdrop-blur-sm outline-none placeholder:text-on-ink/45 focus-visible:border-white focus-visible:ring-3 focus-visible:ring-white/25 aria-invalid:border-red-300"
           {...props}
         />
       </div>
       {erro ? (
-        <p id={idDoErro} className="text-xs text-danger">
+        <p id={idDoErro} className="text-sm text-red-200">
           {erro}
         </p>
       ) : null}
@@ -168,16 +161,17 @@ function CaixaDeDemonstracao({
   onPerfilChange: (perfil: Perfil) => void;
 }) {
   return (
-    // Abaixo de sm a moldura sai: o controle de 4 opções precisa da largura toda.
-    <div className="flex flex-col gap-2.5 sm:rounded-lg sm:border sm:border-dashed sm:border-border-strong sm:bg-surface sm:p-4">
-      <span className="text-label text-ink-muted">Perfil (demonstração)</span>
+    <div className="flex flex-col gap-3 rounded-2xl border border-white/25 bg-white/5 p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] backdrop-blur-md">
+      <span className="text-[15px] text-on-ink">Perfil (demonstração)</span>
       <SegmentedControl
         aria-label="Perfil (demonstração)"
+        variante="vidro"
         options={PERFIS}
         value={perfil}
         onValueChange={onPerfilChange}
+        className="grid w-full grid-cols-2 sm:flex sm:justify-between"
       />
-      <p className="text-body-sm text-ink-muted">
+      <p className="text-sm text-on-ink/50 italic">
         Digite qualquer senha para entrar.
       </p>
     </div>
@@ -216,21 +210,36 @@ export function TelaDeLogin() {
       : "Entrar";
 
   return (
-    <div className="mx-auto grid min-h-full w-full max-w-[1376px] flex-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="flex min-w-0 flex-col gap-12 py-4">
-        <Marcas className="flex-wrap justify-center" />
+    <div className="mx-auto grid min-h-full w-full max-w-[1280px] flex-1 content-center items-center gap-10 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-12 xl:grid-cols-[640px_500px] xl:justify-center xl:gap-7">
+      <Vitrine />
 
-        <main className="mx-auto my-auto flex w-full max-w-[400px] flex-col gap-8">
-          <div>
-            <h1 className="text-[40px] leading-[46px] font-normal tracking-[-0.01em]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <main className="relative isolate overflow-hidden rounded-[28px] bg-brand p-6 text-on-ink shadow-pop sm:px-10 sm:pt-10 sm:pb-12">
+          <Image
+            src={fundo}
+            alt=""
+            fill
+            priority
+            placeholder="blur"
+            sizes="(min-width: 1024px) 500px, 100vw"
+            className="-z-10 object-cover"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <h1 className="text-[40px] leading-none font-semibold tracking-[-0.01em]">
               Entrar
             </h1>
-            <p className="mt-2 text-ink-muted">
-              Use seu e-mail institucional da UniSantos.
+            <p className="text-[15px] leading-5 text-on-ink/80 sm:text-right">
+              Use seu e-mail{" "}
+              <span className="sm:block">institucional da UniSantos.</span>
             </p>
           </div>
 
-          <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
+          <form
+            noValidate
+            onSubmit={enviar}
+            className="mt-8 flex flex-col gap-5"
+          >
             <CaixaDeDemonstracao
               perfil={perfil}
               onPerfilChange={(v) => {
@@ -239,26 +248,27 @@ export function TelaDeLogin() {
               }}
             />
 
-            <Campo
-              id="email"
-              rotulo="E-mail institucional"
-              icone={Mail}
-              type="email"
-              autoComplete="username"
-              value={email}
-              onChange={(e) =>
-                setEmails((atual) => ({ ...atual, [perfil]: e.target.value }))
-              }
-            />
+            <div className="mt-3 flex flex-col gap-5 sm:mt-[38px]">
+              <Campo
+                id="email"
+                rotulo="E-mail institucional:"
+                icone={Mail}
+                type="email"
+                autoComplete="username"
+                placeholder="Digite seu e-mail aqui"
+                value={email}
+                onChange={(e) =>
+                  setEmails((atual) => ({ ...atual, [perfil]: e.target.value }))
+                }
+              />
 
-            <div className="flex flex-col gap-1">
               <Campo
                 id="senha"
-                rotulo="Senha"
-                icone={Lock}
+                rotulo="Senha:"
+                icone={KeyRound}
                 type="password"
                 autoComplete="current-password"
-                placeholder="Sua senha"
+                placeholder="Digite sua senha aqui"
                 value={senha}
                 erro={erro}
                 onChange={(e) => {
@@ -266,16 +276,17 @@ export function TelaDeLogin() {
                   setErro(null);
                 }}
               />
-              <Button
-                type="button"
-                variant="link"
-                aria-expanded={esqueci}
-                onClick={() => setEsqueci(!esqueci)}
-                className="self-end py-2"
-              >
-                Esqueci minha senha
-              </Button>
             </div>
+
+            <Button
+              type="button"
+              variant="link"
+              aria-expanded={esqueci}
+              onClick={() => setEsqueci(!esqueci)}
+              className="-mt-2 self-end py-1 font-semibold text-on-ink underline underline-offset-4 hover:text-on-ink/80"
+            >
+              Esqueci minha senha
+            </Button>
 
             {esqueci ? (
               <Alert variant="info">
@@ -290,19 +301,25 @@ export function TelaDeLogin() {
               type="submit"
               size="lg"
               disabled={enviando}
-              className="h-[52px] w-full text-base"
+              className="h-[60px] w-full rounded-xl border border-white/30 bg-linear-to-b from-[#16264a] to-ink text-base font-semibold text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_12px_28px_rgb(0_0_0/0.3)] hover:from-[#1c3060]"
             >
               {textoDoBotao}
             </Button>
           </form>
         </main>
 
-        <p className="text-center text-body-sm text-ink-subtle">
-          LabManager · Universidade Católica de Santos
-        </p>
+        <footer className="flex flex-wrap items-center justify-between gap-4 px-2">
+          <div className="flex items-center gap-3">
+            <Logo className="text-sm" />
+            <div className="border-l border-border-strong/40 pl-3">
+              <Unisantos className="w-24" />
+            </div>
+          </div>
+          <p className="max-w-[170px] text-xs text-ink-subtle sm:text-right">
+            LabManager · Universidade Católica de Santos
+          </p>
+        </footer>
       </div>
-
-      <PainelDaMarca />
     </div>
   );
 }
