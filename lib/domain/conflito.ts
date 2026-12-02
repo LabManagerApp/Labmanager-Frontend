@@ -155,6 +155,11 @@ export function softwaresFaltando(lab: Laboratorio, softwares: string[]) {
   return softwares.filter((s) => !lab.softwares.includes(s));
 }
 
+/** Aviso para quem aprova, ou undefined se o laboratório tem tudo. */
+export function avisoDeSoftware(faltando: string[]): string | undefined {
+  return faltando.length > 0 ? `Não tem ${faltando.join(", ")}` : undefined;
+}
+
 /**
  * Datas de uma reserva de grade: o mesmo dia da semana (0 = segunda) entre
  * início e fim, pulando fins de semana, feriados e recessos.

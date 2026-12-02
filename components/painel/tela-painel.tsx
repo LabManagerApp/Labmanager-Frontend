@@ -187,6 +187,11 @@ export function TelaPainel({
                   )}
                   titulo={`${s.disciplina} · ${s.alunos} alunos`}
                   detalhe={`${nomeDe(s.professorId)} · ${s.tipo === "grade" ? "Grade" : "Avulsa"} · ${quandoDaSolicitacao(s)}`}
+                  aviso={
+                    analise.podeAprovar && analise.softwaresFaltando.length > 0
+                      ? `${nomeDoLab(analise.escolha!)} não tem ${analise.softwaresFaltando.join(", ")}`
+                      : undefined
+                  }
                 >
                   {analise.podeAprovar ? (
                     <>

@@ -81,6 +81,24 @@ describe("atribuição", () => {
     });
   });
 
+  it("avisa o software pedido que falta, sem impedir a aprovação", () => {
+    const [opcao] = opcoesDeAtribuicao(dados, s("r1")); // pede PostgreSQL
+    expect(opcao).toMatchObject({
+      labId: "lab-07",
+      atende: true,
+      aviso: "Não tem PostgreSQL",
+    });
+  });
+
+  it("sem aviso quando o laboratório tem o software, mostrado primeiro", () => {
+    const pedido = { ...s("r3"), softwares: ["Node.js"] };
+    const opcao = opcoesDeAtribuicao(dados, pedido).find(
+      (o) => o.labId === "lab-03",
+    )!;
+    expect(opcao.aviso).toBeUndefined();
+    expect(opcao.detalhe).toContain("Node.js");
+  });
+
   it("escolha padrão: o preferido se atende, senão o melhor", () => {
     expect(escolhaPadrao(dados, s("r3"))).toBe("lab-03");
     expect(escolhaPadrao(dados, s("r2"))).toBe("lab-06");

@@ -434,6 +434,11 @@ function Analise({
                     >
                       {o.detalhe}
                     </span>
+                    {o.aviso ? (
+                      <span className="text-xs font-medium text-warning">
+                        {o.aviso}
+                      </span>
+                    ) : null}
                   </span>
                   <StatusBadge
                     status={o.selo.estado === "livre" ? "livre" : "conflito"}

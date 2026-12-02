@@ -37,6 +37,7 @@ describe("o que o sistema sugere para cada pendente", () => {
       escolha: "lab-07",
       conflitoComPreferido: false,
       podeAprovar: true,
+      softwaresFaltando: ["PostgreSQL"],
     });
     expect(analisarPendente(dados, s("r3"))).toMatchObject({
       escolha: "lab-03",
@@ -60,6 +61,7 @@ describe("o que o sistema sugere para cada pendente", () => {
       escolha: null,
       conflitoComPreferido: false,
       podeAprovar: false,
+      softwaresFaltando: [],
     });
   });
 });
