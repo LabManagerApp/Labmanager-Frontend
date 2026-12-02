@@ -231,8 +231,8 @@ describe("salvar laboratório", () => {
         laboratorio: {
           id: "lab-09",
           nome: "Lab 09",
-          bloco: "Bloco D",
-          local: "Bloco D, 1º andar",
+          andar: 2,
+          sala: "201",
           capacidade: 32,
           projetor: false,
           softwares: ["VS Code"],

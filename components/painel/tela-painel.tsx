@@ -17,6 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { andaresDosLaboratorios, nomeDoAndar } from "@/lib/domain/local";
 import {
   addMonths,
   dayOf,
@@ -28,10 +29,7 @@ import {
   type DateKey,
   monthOf,
 } from "@/lib/date";
-import {
-  blocosDosLaboratorios,
-  contarLivres,
-} from "@/lib/domain/disponibilidade";
+import { contarLivres } from "@/lib/domain/disponibilidade";
 import { formatarHora, inicioDoHorario } from "@/lib/domain/horarios";
 import { quandoDaSolicitacao } from "@/lib/domain/minhas-reservas";
 import {
@@ -75,7 +73,7 @@ export function TelaPainel({
   const nomeDe = useNomeDoUsuario();
   const acoes = useAcoes(gestor);
 
-  const [bloco, setBloco] = React.useState("todos");
+  const [andar, setAndar] = React.useState("todos");
   const [dia, setDia] = React.useState<DateKey>(agora.data);
   const [mes, setMes] = React.useState({
     year: parseDateKey(agora.data).getFullYear(),
@@ -92,10 +90,10 @@ export function TelaPainel({
     agora.data,
   );
 
-  const labsDoBloco = dados.laboratorios
-    .filter((l) => bloco === "todos" || l.bloco === bloco)
+  const labsDoAndar = dados.laboratorios
+    .filter((l) => andar === "todos" || String(l.andar) === andar)
     .map((l) => l.id);
-  const aulasDoDia = useAulasDoDia(dia, labsDoBloco);
+  const aulasDoDia = useAulasDoDia(dia, labsDoAndar);
   const nomeDoLab = (id: string) =>
     dados.laboratorios.find((l) => l.id === id)?.nome ?? id;
 
@@ -103,8 +101,8 @@ export function TelaPainel({
   const mapa = mapaDeOcupacao(dados, segunda);
   const diasDoMapa = mapa[0].dias.map((d) => d.data);
 
-  // Dias do mês com pelo menos uma aula nos laboratórios do bloco.
-  const diasComAula = useDiasComAula(mes.year, mes.month, labsDoBloco);
+  // Dias do mês com pelo menos uma aula nos laboratórios do andar.
+  const diasComAula = useDiasComAula(mes.year, mes.month, labsDoAndar);
 
   function aprovar(id: string, labId: string, disciplina: string) {
     acoes.aprovar(id, labId);
@@ -239,19 +237,17 @@ export function TelaPainel({
             <CardTitle>Calendário</CardTitle>
           </CardHeader>
 
-          <Tabs value={bloco} onValueChange={setBloco}>
-            <TabsList aria-label="Blocos">
+          <Tabs value={andar} onValueChange={setAndar}>
+            <TabsList aria-label="Andares">
               <TabsTrigger value="todos">Todos os labs</TabsTrigger>
-              {blocosDosLaboratorios(dados.laboratorios)
-                .reverse()
-                .map((b) => (
-                  <TabsTrigger key={b} value={b}>
-                    {b}
-                  </TabsTrigger>
-                ))}
+              {andaresDosLaboratorios(dados.laboratorios).map((a) => (
+                <TabsTrigger key={a} value={String(a)}>
+                  {nomeDoAndar(a)}
+                </TabsTrigger>
+              ))}
             </TabsList>
-            {/* O painel abaixo é filtrado pelo bloco; este conteúdo vazio dá destino ao aria-controls da aba. */}
-            <TabsContent value={bloco} className="hidden" />
+            {/* O painel abaixo é filtrado pelo andar; este conteúdo vazio dá destino ao aria-controls da aba. */}
+            <TabsContent value={andar} className="hidden" />
           </Tabs>
 
           <div className="flex items-center justify-between gap-2">

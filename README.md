@@ -110,13 +110,13 @@ Abra http://localhost:3000. Sem login, a raiz leva a `/login`. Escolha o perfil 
 
 As API Routes em `app/api` servem os mesmos dados de demonstração das telas, no padrão REST, só com `GET`. Não há autenticação nem escrita: qualquer outro método responde 405. Os dados são sempre os iniciais (quinta, 12 nov 2026, 19h00), sem o que foi feito no navegador.
 
-| Endpoint                            | O que devolve                                                              | Parâmetros opcionais                                                                                |
-| ----------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `GET /api/laboratorios`             | Os 8 laboratórios, cada um com `statusAgora`                               | `bloco`, `projetor` (`true` ou `false`), `capacidadeMinima`, `situacao` (`livre` ou `ocupado`)      |
-| `GET /api/laboratorios/[id]`        | Um laboratório, ou 404                                                     |                                                                                                     |
-| `GET /api/laboratorios/[id]/agenda` | Aulas e manutenção do laboratório nos dias com aula, sem pedidos pendentes | `inicio` e `fim` (`AAAA-MM-DD`, até 62 dias); sem eles, a semana de 9 a 13 nov                      |
-| `GET /api/solicitacoes`             | As solicitações de reserva                                                 | `status` (`pendente`, `aprovada`, `negada`, `cancelada`), `tipo` (`grade`, `avulsa`), `professorId` |
-| `GET /api/reservas`                 | As reservas confirmadas                                                    | `labId`, `data` (`AAAA-MM-DD`), `status` (`ativa`, `cancelada`)                                     |
+| Endpoint                            | O que devolve                                                              | Parâmetros opcionais                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /api/laboratorios`             | Os 8 laboratórios, cada um com `statusAgora`                               | `andar` (1 a 3), `projetor` (`true` ou `false`), `capacidadeMinima`, `situacao` (`livre` ou `ocupado`) |
+| `GET /api/laboratorios/[id]`        | Um laboratório, ou 404                                                     |                                                                                                        |
+| `GET /api/laboratorios/[id]/agenda` | Aulas e manutenção do laboratório nos dias com aula, sem pedidos pendentes | `inicio` e `fim` (`AAAA-MM-DD`, até 62 dias); sem eles, a semana de 9 a 13 nov                         |
+| `GET /api/solicitacoes`             | As solicitações de reserva                                                 | `status` (`pendente`, `aprovada`, `negada`, `cancelada`), `tipo` (`grade`, `avulsa`), `professorId`    |
+| `GET /api/reservas`                 | As reservas confirmadas                                                    | `labId`, `data` (`AAAA-MM-DD`), `status` (`ativa`, `cancelada`)                                        |
 
 Toda resposta de sucesso é `{ "dados": …, "total": … }`; os erros são `{ "erro": "mensagem" }` com status 400 (parâmetro inválido) ou 404.
 

@@ -155,7 +155,7 @@ export const TYPE_STYLES: {
     name: "subtitle",
     className: "text-subtitle",
     spec: "16/22 · 500",
-    sample: "Lab 03 · Bloco M",
+    sample: "Lab 03 · Sala 204",
     usage: "Nome de laboratório, título de item.",
   },
   {

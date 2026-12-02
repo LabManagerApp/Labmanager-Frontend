@@ -26,10 +26,10 @@ describe("laboratórios", () => {
     );
   });
 
-  it("filtra por bloco, projetor, capacidade e situação", () => {
+  it("filtra por andar, projetor, capacidade e situação", () => {
     const ids = (f: Parameters<typeof listarLaboratorios>[1]) =>
       listarLaboratorios(dados, f).map((l) => l.id);
-    expect(ids({ bloco: "bloco e" })).toEqual(["lab-01", "lab-02"]);
+    expect(ids({ andar: 3 })).toEqual(["lab-05", "lab-06"]);
     expect(ids({ projetor: false })).toEqual(["lab-02", "lab-05", "lab-08"]);
     expect(ids({ capacidadeMinima: 44 })).toEqual(["lab-01", "lab-07"]);
     expect(ids({ situacao: "livre" })).toEqual([
@@ -47,7 +47,7 @@ describe("laboratórios", () => {
   });
 
   it("busca um laboratório pelo id", () => {
-    expect(buscarLaboratorioNaApi(dados, "lab-03")?.sala).toBe("sala 204");
+    expect(buscarLaboratorioNaApi(dados, "lab-03")?.sala).toBe("204");
     expect(buscarLaboratorioNaApi(dados, "lab-99")).toBeNull();
   });
 });

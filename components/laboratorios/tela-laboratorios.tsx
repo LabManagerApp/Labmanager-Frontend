@@ -27,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { localDoLaboratorio } from "@/lib/domain/local";
 import { formatShortDate } from "@/lib/date";
 import { contarLivres } from "@/lib/domain/disponibilidade";
 import { formatarHora } from "@/lib/domain/horarios";
@@ -122,7 +123,7 @@ export function TelaLaboratorios({
               id="busca-labs"
               type="search"
               icone={Search}
-              placeholder="Nome, bloco ou software"
+              placeholder="Nome, sala ou software"
               value={filtro.busca}
               onChange={(e) => setFiltro({ ...filtro, busca: e.target.value })}
             />
@@ -260,7 +261,7 @@ export function TelaLaboratorios({
                 headingLevel="h2"
                 name={lab.nome}
                 capacity={lab.capacidade}
-                location={lab.local}
+                location={localDoLaboratorio(lab)}
                 hasProjector={lab.projetor}
                 software={lab.softwares}
                 availability={{ state: status.estado, detail: status.detalhe }}
@@ -305,7 +306,7 @@ export function TelaLaboratorios({
                           {lab.nome}
                         </Link>
                       }
-                      detalhe={lab.local}
+                      detalhe={localDoLaboratorio(lab)}
                     />
                   </TabelaCelula>
                   <TabelaCelula rotulo="Capacidade">

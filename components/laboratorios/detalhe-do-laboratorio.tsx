@@ -13,6 +13,7 @@ import { Chip, StatusBadge, type Status } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { WeekGrid, type WeekCell } from "@/components/week-grid";
+import { localDoLaboratorio } from "@/lib/domain/local";
 import {
   addDays,
   addMonths,
@@ -251,7 +252,7 @@ function Conteudo({
           <StatusBadge status={status.estado} />
         </h1>
         <p className="mt-1 text-ink-muted">
-          {lab.local} · {lab.capacidade} lugares
+          {localDoLaboratorio(lab)} · {lab.capacidade} lugares
         </p>
       </div>
 
@@ -275,9 +276,7 @@ function Conteudo({
           </div>
 
           <dl>
-            <Linha rotulo="Localização">
-              {lab.sala ? `${lab.local}, ${lab.sala}` : lab.local}
-            </Linha>
+            <Linha rotulo="Localização">{localDoLaboratorio(lab)}</Linha>
             <Linha rotulo="Projetor">{lab.projetor ? "Sim" : "Não"}</Linha>
             {lab.computadores ? (
               <Linha rotulo="Computadores">{lab.computadores}</Linha>

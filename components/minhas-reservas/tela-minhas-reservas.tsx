@@ -22,6 +22,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { localDoLaboratorio } from "@/lib/domain/local";
 import {
   dayOf,
   formatDayMonth,
@@ -349,7 +350,7 @@ function Detalhe({
         <StatTile
           label="Laboratório"
           value={lab?.nome ?? "A definir"}
-          complement={lab ? lab.local : "pela coordenação"}
+          complement={lab ? localDoLaboratorio(lab) : "pela coordenação"}
         />
       </div>
 
