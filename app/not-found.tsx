@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Logo } from "@/components/logo";
+import { Rodape } from "@/components/app/rodape";
+import { Marcas } from "@/components/marcas";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Página não encontrada" };
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Página não encontrada" };
 export default function NaoEncontrada() {
   return (
     <div className="mx-auto flex w-full max-w-[1376px] flex-1 flex-col gap-12 px-4 py-8 sm:px-8">
-      <Logo />
+      <Marcas />
       <main className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-3 pb-16 text-center">
         <p className="text-kpi">404</p>
         <h1 className="text-card-title">Página não encontrada</h1>
@@ -22,6 +23,7 @@ export default function NaoEncontrada() {
           <Link href="/">Voltar ao início</Link>
         </Button>
       </main>
+      <Rodape />
     </div>
   );
 }

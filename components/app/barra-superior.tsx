@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "cn";
 
 import { Logo } from "@/components/logo";
+import { Marcas } from "@/components/marcas";
 import { INICIO_DO_PERFIL } from "@/lib/domain/acesso";
 import type { Perfil } from "@/lib/domain/tipos";
 
@@ -23,12 +24,14 @@ export function BarraSuperior({ perfil }: { perfil: Perfil }) {
 
   return (
     <header className="flex items-center gap-x-3 gap-y-4 py-4 md:flex-wrap md:gap-x-6 lg:gap-x-4 xl:gap-x-6">
-      <Link
-        href={INICIO_DO_PERFIL[perfil]}
-        className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-brand-soft"
-      >
-        <Logo />
-      </Link>
+      <Marcas compacta>
+        <Link
+          href={INICIO_DO_PERFIL[perfil]}
+          className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-brand-soft"
+        >
+          <Logo />
+        </Link>
+      </Marcas>
 
       <nav
         aria-label="Principal"
