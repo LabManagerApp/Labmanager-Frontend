@@ -14,8 +14,8 @@ import {
 const novo = {
   ...formularioVazio(),
   nome: "  Lab   09 ",
-  bloco: "Bloco D",
-  local: "Bloco D, 1º andar",
+  andar: "2",
+  sala: " 201 ",
   capacidade: "32",
   softwares: "VS Code, git, , VS code, Docker",
 };
@@ -25,11 +25,11 @@ describe("gestão de laboratórios", () => {
     expect(semErros(validarLaboratorio(novo, LABORATORIOS))).toBe(true);
   });
 
-  it("exige nome, bloco, local e capacidade válida", () => {
+  it("exige nome, andar, sala e capacidade válida", () => {
     expect(validarLaboratorio(formularioVazio(), LABORATORIOS)).toEqual({
       nome: "Informe o nome do laboratório.",
-      bloco: "Informe o bloco.",
-      local: "Informe onde fica.",
+      andar: "Escolha o andar.",
+      sala: "Informe só o número da sala, como 201.",
       capacidade: "Use um número inteiro de 1 a 200.",
     });
     for (const capacidade of ["0", "12.5", "201", "abc"]) {
@@ -46,6 +46,20 @@ describe("gestão de laboratórios", () => {
     // Editar o próprio Lab 03 sem trocar o nome é permitido.
     const lab03 = formularioDoLaboratorio(LABORATORIOS[2]);
     expect(semErros(validarLaboratorio(lab03, LABORATORIOS))).toBe(true);
+  });
+
+  it("só aceita um dos três andares e uma sala livre", () => {
+    for (const andar of ["0", "4", "térreo"]) {
+      expect(
+        validarLaboratorio({ ...novo, andar }, LABORATORIOS).andar,
+      ).toBeDefined();
+    }
+    expect(
+      validarLaboratorio({ ...novo, sala: "sala 201" }, LABORATORIOS).sala,
+    ).toBeDefined();
+    expect(
+      validarLaboratorio({ ...novo, sala: "204" }, LABORATORIOS).sala,
+    ).toBe("A sala 204 já é do Lab 03.");
   });
 
   it("manutenção precisa de início e fim em ordem", () => {
@@ -79,8 +93,8 @@ describe("gestão de laboratórios", () => {
     expect(laboratorioDoFormulario(novo, LABORATORIOS)).toEqual({
       id: "lab-09",
       nome: "Lab 09",
-      bloco: "Bloco D",
-      local: "Bloco D, 1º andar",
+      andar: 2,
+      sala: "201",
       capacidade: 32,
       projetor: false,
       softwares: ["VS Code", "git", "Docker"],

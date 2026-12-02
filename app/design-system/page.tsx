@@ -675,7 +675,7 @@ export default function DesignSystemPage() {
                 className="flex-1"
                 name="Lab 03"
                 capacity={40}
-                location="Bloco M, 2º andar"
+                location="2º andar, sala 204"
                 hasProjector
                 software={[
                   "VS Code",
@@ -706,7 +706,7 @@ export default function DesignSystemPage() {
                 className="flex-1"
                 name="Lab 05"
                 capacity={32}
-                location="Bloco M, 3º andar"
+                location="3º andar, sala 301"
                 hasProjector={false}
                 software={["Packet Tracer", "Wireshark"]}
                 availability={{ state: "livre", detail: "Livre até 20h35" }}
@@ -726,7 +726,7 @@ export default function DesignSystemPage() {
                 className="flex-1"
                 name="Lab 01"
                 capacity={48}
-                location="Bloco E, térreo"
+                location="1º andar, sala 101"
                 hasProjector
                 software={["PostgreSQL", "MySQL", "VS Code"]}
                 availability={{
@@ -750,7 +750,7 @@ export default function DesignSystemPage() {
                 className="flex-1"
                 name="Lab 06"
                 capacity={30}
-                location="Bloco M, 3º andar"
+                location="3º andar, sala 302"
                 hasProjector
                 software={["Figma", "Adobe CC"]}
                 availability={{

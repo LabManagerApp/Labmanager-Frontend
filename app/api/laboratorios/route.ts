@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 
 import { erro, ok } from "@/lib/api/resposta";
+import { lerAndar } from "@/lib/domain/local";
 import {
   dadosDoServidor,
   listarLaboratorios,
@@ -9,15 +10,19 @@ import {
 
 /**
  * GET /api/laboratorios
- * Parâmetros opcionais: bloco, projetor (true ou false), capacidadeMinima e
+ * Parâmetros opcionais: andar (1 a 3), projetor (true ou false), capacidadeMinima e
  * situacao (livre ou ocupado, agora). Cada laboratório traz statusAgora.
  */
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const filtros: FiltrosDeLaboratorios = {};
 
-  const bloco = q.get("bloco");
-  if (bloco) filtros.bloco = bloco;
+  const andar = q.get("andar");
+  if (andar !== null) {
+    const lido = lerAndar(andar);
+    if (!lido) return erro(400, "O parâmetro andar aceita 1, 2 ou 3.");
+    filtros.andar = lido;
+  }
 
   const projetor = q.get("projetor");
   if (projetor !== null) {

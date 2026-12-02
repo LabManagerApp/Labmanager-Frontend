@@ -12,6 +12,7 @@ import {
 } from "@/lib/domain/agenda";
 import { fimDoHorario, inicioDoHorario } from "@/lib/domain/horarios";
 import type {
+  Andar,
   DadosAgenda,
   Laboratorio,
   Reserva,
@@ -34,7 +35,7 @@ export function lerData(valor: string | null): DateKey | null {
 }
 
 export type FiltrosDeLaboratorios = {
-  bloco?: string;
+  andar?: Andar;
   projetor?: boolean;
   capacidadeMinima?: number;
   /** "livre" ou "ocupado" agora (quinta, 12 nov 2026, 19h00). */
@@ -61,8 +62,7 @@ export function listarLaboratorios(
     .map((lab) => comStatusAgora(dados, lab))
     .filter(
       (lab) =>
-        (!filtros.bloco ||
-          lab.bloco.toLowerCase() === filtros.bloco.toLowerCase()) &&
+        (filtros.andar === undefined || lab.andar === filtros.andar) &&
         (filtros.projetor === undefined || lab.projetor === filtros.projetor) &&
         (filtros.capacidadeMinima === undefined ||
           lab.capacidade >= filtros.capacidadeMinima) &&

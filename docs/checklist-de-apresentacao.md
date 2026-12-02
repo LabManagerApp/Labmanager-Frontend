@@ -30,7 +30,7 @@ Roteiro para mostrar o projeto em uns 10 minutos. Tudo é demonstração: os dad
 
 ### 3. Coordenador e administrador (4 min)
 
-- [ ] Troque para **Coordenador**. No **Painel**, aprove uma pendência direto e filtre o calendário por bloco.
+- [ ] Troque para **Coordenador**. No **Painel**, aprove uma pendência direto e filtre o calendário por andar.
 - [ ] **Solicitações**: abra a de conflito (Governança de TI), tente **negar com poucas letras** (o mínimo é 20 caracteres) e depois com a justificativa completa; aprove outra escolhendo o laboratório.
 - [ ] **Relatórios**: troque o período e o turno, baixe o **CSV** (abre no Excel) e clique em PDF para mostrar o aviso.
 - [ ] Troque para **Administrador** e abra **Gestão**:

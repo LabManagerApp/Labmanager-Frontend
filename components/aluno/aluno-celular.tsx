@@ -9,6 +9,7 @@ import { Chip, StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { localDoLaboratorio } from "@/lib/domain/local";
 import { formatShortDate, type DateKey } from "@/lib/date";
 import { contarLivres } from "@/lib/domain/disponibilidade";
 import { inicioDoHorario, rotuloDoHorario } from "@/lib/domain/horarios";
@@ -135,7 +136,7 @@ function AbaAgora() {
                 selo={<StatusBadge status={status.estado} />}
                 descricao={
                   livre
-                    ? `${lab.local} · ${lab.capacidade} lugares · ${status.detalhe.toLowerCase()}`
+                    ? `${localDoLaboratorio(lab)} · ${lab.capacidade} lugares · ${status.detalhe.toLowerCase()}`
                     : status.detalhe
                 }
                 mostrarSoftwares={livre}
@@ -169,7 +170,7 @@ function AbaLabs() {
                   {lab.projetor ? "Projetor" : "Sem projetor"}
                 </Badge>
               }
-              descricao={`${lab.local} · ${lab.capacidade} lugares`}
+              descricao={`${localDoLaboratorio(lab)} · ${lab.capacidade} lugares`}
               mostrarSoftwares
             />
           </li>

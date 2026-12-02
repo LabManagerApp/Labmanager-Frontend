@@ -38,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { localDoLaboratorio } from "@/lib/domain/local";
 import {
   addMonths,
   formatDateList,
@@ -228,7 +229,7 @@ export function TelaNovaReserva() {
     [
       "Laboratório",
       analise.lab
-        ? `${analise.lab.nome} · ${analise.lab.local}`
+        ? `${analise.lab.nome} · ${localDoLaboratorio(analise.lab)}`
         : "A definir pela coordenação",
     ],
     ["Projetor", form.projetor ? "Sim" : "Não"],
@@ -653,7 +654,7 @@ export function TelaNovaReserva() {
                           {lab.nome} · {lab.capacidade} lugares
                         </p>
                         <p className="truncate text-xs text-ink-muted">
-                          {lab.local}
+                          {localDoLaboratorio(lab)}
                           {lab.projetor ? " · Projetor" : ""} ·{" "}
                           {lab.softwares.slice(0, 2).join(", ")}
                         </p>

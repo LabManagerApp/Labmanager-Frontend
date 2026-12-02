@@ -32,19 +32,20 @@ export type Usuario = {
   ativo?: boolean;
 };
 
+/** A universidade tem três andares. */
+export type Andar = 1 | 2 | 3;
+
 export type Laboratorio = {
   id: string;
   /** "Lab 03" */
   nome: string;
   capacidade: number;
-  /** "Bloco M" */
-  bloco: string;
-  /** "Bloco M, 2º andar" */
-  local: string;
+  andar: Andar;
+  /** Número da sala: "204" */
+  sala: string;
   projetor: boolean;
   softwares: string[];
   /** Detalhes que só o laboratório conhece; ficam de fora da tela quando não há. */
-  sala?: string;
   computadores?: string;
   observacoes?: string;
   /** Período em que o laboratório fica fechado para manutenção (dias úteis). */

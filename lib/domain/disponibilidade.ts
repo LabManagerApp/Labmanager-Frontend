@@ -5,6 +5,7 @@
 import { addDays, type DateKey } from "@/lib/date";
 
 import { ehDiaSemAula, type StatusLaboratorio } from "./agenda";
+import { localDoLaboratorio } from "./local";
 import type { DadosAgenda, Laboratorio } from "./tipos";
 
 export type LaboratorioComStatus = {
@@ -13,21 +14,21 @@ export type LaboratorioComStatus = {
 };
 
 export type FiltroDeDisponibilidade = {
-  /** "todos" ou o bloco, como "Bloco M". */
-  bloco: string;
+  /** "todos" ou o número do andar, como "2". */
+  andar: string;
   situacao: "todos" | "livres" | "ocupados";
   busca: string;
 };
 
 export const SEM_FILTRO: FiltroDeDisponibilidade = {
-  bloco: "todos",
+  andar: "todos",
   situacao: "todos",
   busca: "",
 };
 
 export function temFiltro(filtro: FiltroDeDisponibilidade): boolean {
   return (
-    filtro.bloco !== "todos" ||
+    filtro.andar !== "todos" ||
     filtro.situacao !== "todos" ||
     filtro.busca.trim() !== ""
   );
@@ -37,7 +38,7 @@ export function temFiltro(filtro: FiltroDeDisponibilidade): boolean {
 function textoDaBusca({ lab, status }: LaboratorioComStatus): string {
   const o = status.ocupacao;
   const aula = o ? `${o.disciplina} ${o.responsavel}` : "";
-  return `${lab.nome} ${lab.local} ${lab.softwares.join(" ")} ${aula}`.toLowerCase();
+  return `${lab.nome} ${localDoLaboratorio(lab)} ${lab.softwares.join(" ")} ${aula}`.toLowerCase();
 }
 
 export function filtrarDisponibilidade(
@@ -46,7 +47,7 @@ export function filtrarDisponibilidade(
 ): LaboratorioComStatus[] {
   const busca = filtro.busca.trim().toLowerCase();
   return itens.filter((item) => {
-    if (filtro.bloco !== "todos" && item.lab.bloco !== filtro.bloco)
+    if (filtro.andar !== "todos" && String(item.lab.andar) !== filtro.andar)
       return false;
     const livre = item.status.estado === "livre";
     if (filtro.situacao === "livres" && !livre) return false;
@@ -57,11 +58,6 @@ export function filtrarDisponibilidade(
 
 export function contarLivres(itens: LaboratorioComStatus[]): number {
   return itens.filter((i) => i.status.estado === "livre").length;
-}
-
-/** Blocos dos laboratórios, em ordem alfabética. */
-export function blocosDosLaboratorios(laboratorios: Laboratorio[]): string[] {
-  return Array.from(new Set(laboratorios.map((l) => l.bloco))).sort();
 }
 
 /** Dias com aula entre duas datas (sem fins de semana, feriados e recessos). */

@@ -13,6 +13,7 @@ import {
   softwaresFaltando,
   type VerificacaoDoLaboratorio,
 } from "./conflito";
+import { localDoLaboratorio } from "./local";
 import type { DadosAgenda, Solicitacao, TipoReserva } from "./tipos";
 
 export type AbaDaFila = "pendente" | "aprovada" | "negada";
@@ -134,7 +135,7 @@ function descreverOpcao(
       ...v.lab.softwares.filter((x) => pedidos.includes(x)),
       ...v.lab.softwares.filter((x) => !pedidos.includes(x)),
     ].slice(0, 2);
-    detalhe = `${v.lab.local}${v.lab.projetor ? " · Projetor" : ""} · ${mostrados.join(", ")}`;
+    detalhe = `${localDoLaboratorio(v.lab)}${v.lab.projetor ? " · Projetor" : ""} · ${mostrados.join(", ")}`;
     aviso = avisoDeSoftware(softwaresFaltando(v.lab, pedidos));
     selo = {
       texto: s.datas.length > 1 ? `Livre nas ${s.datas.length} datas` : "Livre",

@@ -4,6 +4,7 @@
  */
 import type { DateKey } from "@/lib/date";
 
+import { lerAndar } from "./local";
 import type { Laboratorio } from "./tipos";
 
 /** O que o administrador preenche. Números e listas ficam como texto. */
@@ -11,13 +12,13 @@ export type FormularioDeLaboratorio = {
   /** Vazio ao cadastrar um laboratório novo. */
   id: string;
   nome: string;
-  bloco: string;
-  local: string;
+  /** "1", "2" ou "3"; vazio enquanto não escolhido. */
+  andar: string;
+  sala: string;
   capacidade: string;
   projetor: boolean;
   /** Separados por vírgula: "VS Code, Git, Docker". */
   softwares: string;
-  sala: string;
   computadores: string;
   observacoes: string;
   emManutencao: boolean;
@@ -35,12 +36,11 @@ export function formularioVazio(): FormularioDeLaboratorio {
   return {
     id: "",
     nome: "",
-    bloco: "",
-    local: "",
+    andar: "",
+    sala: "",
     capacidade: "",
     projetor: false,
     softwares: "",
-    sala: "",
     computadores: "",
     observacoes: "",
     emManutencao: false,
@@ -55,12 +55,11 @@ export function formularioDoLaboratorio(
   return {
     id: lab.id,
     nome: lab.nome,
-    bloco: lab.bloco,
-    local: lab.local,
+    andar: String(lab.andar),
+    sala: lab.sala,
     capacidade: String(lab.capacidade),
     projetor: lab.projetor,
     softwares: lab.softwares.join(", "),
-    sala: lab.sala ?? "",
     computadores: lab.computadores ?? "",
     observacoes: lab.observacoes ?? "",
     emManutencao: !!lab.manutencao,
@@ -99,8 +98,13 @@ export function validarLaboratorio(
   )
     erros.nome = `Já existe um laboratório chamado ${nome}.`;
 
-  if (!normalizar(form.bloco)) erros.bloco = "Informe o bloco.";
-  if (!normalizar(form.local)) erros.local = "Informe onde fica.";
+  if (!lerAndar(form.andar)) erros.andar = "Escolha o andar.";
+
+  const sala = normalizar(form.sala);
+  const ocupante = existentes.find((l) => l.id !== form.id && l.sala === sala);
+  if (!/^\d+$/.test(sala))
+    erros.sala = "Informe só o número da sala, como 201.";
+  else if (ocupante) erros.sala = `A sala ${sala} já é do ${ocupante.nome}.`;
 
   const capacidade = Number(form.capacidade);
   if (
@@ -146,16 +150,15 @@ export function laboratorioDoFormulario(
   const lab: Laboratorio = {
     id: form.id || proximoIdDeLaboratorio(existentes),
     nome: normalizar(form.nome),
-    bloco: normalizar(form.bloco),
-    local: normalizar(form.local),
+    // A validação já garantiu um andar existente.
+    andar: lerAndar(form.andar)!,
+    sala: normalizar(form.sala),
     capacidade: Number(form.capacidade),
     projetor: form.projetor,
     softwares: listaDeSoftwares(form.softwares),
   };
-  const sala = opcional(form.sala);
   const computadores = opcional(form.computadores);
   const observacoes = opcional(form.observacoes);
-  if (sala) lab.sala = sala;
   if (computadores) lab.computadores = computadores;
   if (observacoes) lab.observacoes = observacoes;
   if (form.emManutencao && form.manutencaoInicio && form.manutencaoFim) {

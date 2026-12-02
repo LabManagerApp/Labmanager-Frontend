@@ -1,8 +1,8 @@
 import { AGORA, dadosIniciais } from "@/lib/mocks";
 
 import { statusDoLaboratorio } from "./agenda";
+import { andaresDosLaboratorios } from "./local";
 import {
-  blocosDosLaboratorios,
   contarLivres,
   diasLetivos,
   filtrarDisponibilidade,
@@ -24,10 +24,10 @@ describe("filtros de disponibilidade", () => {
     expect(temFiltro(SEM_FILTRO)).toBe(false);
   });
 
-  it("filtra por bloco", () => {
+  it("filtra por andar", () => {
     expect(
-      nomes(filtrarDisponibilidade(itens, { ...SEM_FILTRO, bloco: "Bloco E" })),
-    ).toEqual(["Lab 01", "Lab 02"]);
+      nomes(filtrarDisponibilidade(itens, { ...SEM_FILTRO, andar: "3" })),
+    ).toEqual(["Lab 05", "Lab 06"]);
   });
 
   it("filtra por livres e ocupados (manutenção conta como ocupado)", () => {
@@ -43,7 +43,8 @@ describe("filtros de disponibilidade", () => {
     const busca = (texto: string) =>
       nomes(filtrarDisponibilidade(itens, { ...SEM_FILTRO, busca: texto }));
     expect(busca("lab 05")).toEqual(["Lab 05"]);
-    expect(busca("térreo")).toEqual(["Lab 01", "Lab 02"]);
+    expect(busca("sala 204")).toEqual(["Lab 03"]);
+    expect(busca("3º andar")).toEqual(["Lab 05", "Lab 06"]);
     expect(busca("docker")).toEqual(["Lab 03"]);
     expect(busca("estrutura de dados")).toEqual(["Lab 01"]);
     expect(busca("  ALGORITMOS ")).toEqual(["Lab 04"]);
@@ -56,7 +57,7 @@ describe("filtros de disponibilidade", () => {
     expect(
       nomes(
         filtrarDisponibilidade(itens, {
-          bloco: "Bloco M",
+          andar: "2",
           situacao: "livres",
           busca: "python",
         }),
@@ -65,12 +66,8 @@ describe("filtros de disponibilidade", () => {
   });
 });
 
-it("lista os blocos", () => {
-  expect(blocosDosLaboratorios(dados.laboratorios)).toEqual([
-    "Bloco A",
-    "Bloco E",
-    "Bloco M",
-  ]);
+it("lista os andares com laboratório, em ordem", () => {
+  expect(andaresDosLaboratorios(dados.laboratorios)).toEqual([1, 2, 3]);
 });
 
 describe("dias letivos", () => {

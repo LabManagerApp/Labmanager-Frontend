@@ -22,7 +22,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ANDARES, localDoLaboratorio, nomeDoAndar } from "@/lib/domain/local";
 import { formatShortDate } from "@/lib/date";
 import { emManutencao } from "@/lib/domain/agenda";
 import {
@@ -74,7 +82,7 @@ export function TelaGestaoLaboratorios() {
   const lista = laboratorios.filter(
     (l) =>
       !termo ||
-      `${l.nome} ${l.local} ${l.softwares.join(" ")}`
+      `${l.nome} ${localDoLaboratorio(l)} ${l.softwares.join(" ")}`
         .toLowerCase()
         .includes(termo),
   );
@@ -146,7 +154,7 @@ export function TelaGestaoLaboratorios() {
               id="busca-labs"
               type="search"
               icone={Search}
-              placeholder="Nome, bloco ou software"
+              placeholder="Nome, sala ou software"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
@@ -177,7 +185,10 @@ export function TelaGestaoLaboratorios() {
                       )}
                     >
                       <TabelaCelula>
-                        <Principal titulo={lab.nome} detalhe={lab.local} />
+                        <Principal
+                          titulo={lab.nome}
+                          detalhe={localDoLaboratorio(lab)}
+                        />
                       </TabelaCelula>
                       <TabelaCelula rotulo="Lugares">
                         {lab.capacidade}
@@ -269,29 +280,37 @@ export function TelaGestaoLaboratorios() {
                   onChange={(e) => mudar({ capacidade: e.target.value })}
                 />
               </Campo>
-              <Campo rotulo="Bloco" htmlFor="lab-bloco" erro={erros.bloco}>
-                <Input
-                  id="lab-bloco"
-                  placeholder="Bloco M"
-                  value={form.bloco}
-                  aria-invalid={!!erros.bloco || undefined}
-                  onChange={(e) => mudar({ bloco: e.target.value })}
-                />
+              <Campo rotulo="Andar" htmlFor="lab-andar" erro={erros.andar}>
+                <Select
+                  value={form.andar}
+                  onValueChange={(andar) => mudar({ andar })}
+                >
+                  <SelectTrigger
+                    id="lab-andar"
+                    aria-invalid={!!erros.andar || undefined}
+                  >
+                    <SelectValue placeholder="Escolha" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ANDARES.map((a) => (
+                      <SelectItem key={a} value={String(a)}>
+                        {nomeDoAndar(a)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Campo>
-              <Campo rotulo="Onde fica" htmlFor="lab-local" erro={erros.local}>
-                <Input
-                  id="lab-local"
-                  placeholder="Bloco M, 2º andar"
-                  value={form.local}
-                  aria-invalid={!!erros.local || undefined}
-                  onChange={(e) => mudar({ local: e.target.value })}
-                />
-              </Campo>
-              <Campo rotulo="Sala (opcional)" htmlFor="lab-sala">
+              <Campo
+                rotulo="Número da sala"
+                htmlFor="lab-sala"
+                erro={erros.sala}
+              >
                 <Input
                   id="lab-sala"
-                  placeholder="sala 204"
+                  inputMode="numeric"
+                  placeholder={`${form.andar || 2}01`}
                   value={form.sala}
+                  aria-invalid={!!erros.sala || undefined}
                   onChange={(e) => mudar({ sala: e.target.value })}
                 />
               </Campo>

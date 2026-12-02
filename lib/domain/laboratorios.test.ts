@@ -61,7 +61,7 @@ describe("filtros da lista de laboratórios", () => {
   });
 
   it("busca em nome, local e softwares, mas não nas aulas", () => {
-    expect(nomes({ busca: "bloco a" })).toEqual(["Lab 08"]);
+    expect(nomes({ busca: "sala 104" })).toEqual(["Lab 08"]);
     expect(nomes({ busca: "  autocad " })).toEqual(["Lab 08"]);
     expect(nomes({ busca: "algoritmos" })).toEqual([]);
   });

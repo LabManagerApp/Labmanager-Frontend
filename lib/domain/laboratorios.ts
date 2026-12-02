@@ -4,6 +4,7 @@
  * "Agora" da página de cada laboratório.
  */
 import type { LaboratorioComStatus } from "./disponibilidade";
+import { localDoLaboratorio } from "./local";
 import type { Laboratorio } from "./tipos";
 
 export type FiltroDeLaboratorios = {
@@ -52,7 +53,7 @@ export function filtrarLaboratorios(
   return itens.filter(({ lab, status }) => {
     if (
       busca &&
-      !`${lab.nome} ${lab.local} ${lab.softwares.join(" ")}`
+      !`${lab.nome} ${localDoLaboratorio(lab)} ${lab.softwares.join(" ")}`
         .toLowerCase()
         .includes(busca)
     ) {

@@ -28,6 +28,11 @@ import {
 } from "@/components/ui/select";
 import { WeekGrid, type WeekCell } from "@/components/week-grid";
 import {
+  andaresDosLaboratorios,
+  localDoLaboratorio,
+  nomeDoAndar,
+} from "@/lib/domain/local";
+import {
   addDays,
   formatShortDate,
   formatWeekRange,
@@ -36,7 +41,6 @@ import {
   type DateKey,
 } from "@/lib/date";
 import {
-  blocosDosLaboratorios,
   contarLivres,
   filtrarDisponibilidade,
   SEM_FILTRO,
@@ -174,23 +178,23 @@ export function AlunoWeb() {
           </div>
 
           <Campo
-            rotulo="Bloco"
-            htmlFor="filtro-bloco"
+            rotulo="Andar"
+            htmlFor="filtro-andar"
             className="flex-[1_1_170px]"
           >
             <Select
-              value={filtro.bloco}
-              onValueChange={(bloco) => setFiltro({ ...filtro, bloco })}
+              value={filtro.andar}
+              onValueChange={(andar) => setFiltro({ ...filtro, andar })}
             >
-              <SelectTrigger id="filtro-bloco">
+              <SelectTrigger id="filtro-andar">
                 <MapPin aria-hidden="true" className="text-ink-muted" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todos">Todos os blocos</SelectItem>
-                {blocosDosLaboratorios(laboratorios).map((b) => (
-                  <SelectItem key={b} value={b}>
-                    {b}
+                <SelectItem value="todos">Todos os andares</SelectItem>
+                {andaresDosLaboratorios(laboratorios).map((a) => (
+                  <SelectItem key={a} value={String(a)}>
+                    {nomeDoAndar(a)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -260,7 +264,7 @@ export function AlunoWeb() {
                   className="flex-1"
                   name={lab.nome}
                   capacity={lab.capacidade}
-                  location={lab.local}
+                  location={localDoLaboratorio(lab)}
                   hasProjector={lab.projetor}
                   software={lab.softwares}
                   availability={{
@@ -278,7 +282,7 @@ export function AlunoWeb() {
             <Search aria-hidden="true" className="size-6 text-ink-muted" />
             <h3 className="text-subtitle">Nenhum laboratório encontrado</h3>
             <p className="text-ink-muted">
-              Tente outro horário, bloco ou termo de busca.
+              Tente outro horário, andar ou termo de busca.
             </p>
             <Button variant="outline" onClick={() => setFiltro(SEM_FILTRO)}>
               Limpar filtros
@@ -372,7 +376,7 @@ export function AlunoWeb() {
           </p>
           <dl>
             {[
-              ["Localização", selecionado.lab.local],
+              ["Localização", localDoLaboratorio(selecionado.lab)],
               ["Capacidade", `${selecionado.lab.capacidade} lugares`],
               ["Projetor", selecionado.lab.projetor ? "Sim" : "Não"],
               [

@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { localDoLaboratorio } from "@/lib/domain/local";
 import {
   formatMonthYear,
   formatShortDate,
@@ -200,7 +201,7 @@ export function TelaPrancheta({ podeSolicitar }: { podeSolicitar: boolean }) {
                         </Link>
                       </h3>
                       <p className="text-body-sm text-ink-muted">
-                        {lab.capacidade} lugares · {lab.local}
+                        {lab.capacidade} lugares · {localDoLaboratorio(lab)}
                       </p>
                     </div>
                     <ul
