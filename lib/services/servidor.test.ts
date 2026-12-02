@@ -64,8 +64,8 @@ describe("agenda do laboratório", () => {
     expect(eventos[0]).toEqual({
       data: "2026-11-09",
       horario: 0,
-      inicio: "07h30",
-      fim: "09h10",
+      inicio: "07h40",
+      fim: "09h20",
       tipo: "grade",
       titulo: "Algoritmos",
       responsavel: "Profa. Helena Costa",

@@ -11,8 +11,8 @@ export const TODAY: DateKey = "2026-11-12";
 export const HOLIDAYS: DateKey[] = ["2026-11-02", "2026-11-20"];
 
 export const SLOTS: WeekSlot[] = [
-  { start: "07h30", end: "09h10" },
-  { start: "09h20", end: "11h00" },
+  { start: "07h40", end: "09h20" },
+  { start: "09h40", end: "11h20" },
   { start: "13h30", end: "15h10" },
   { start: "15h20", end: "17h00" },
   { start: "18h45", end: "20h25" },

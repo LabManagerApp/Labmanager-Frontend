@@ -4,7 +4,7 @@ import {
   rotuloDoHorario,
 } from "@/lib/domain/horarios";
 
-/** Horários de aula no formato que a grade semanal espera ("07h30"). */
+/** Horários de aula no formato que a grade semanal espera ("07h40"). */
 export const HORARIOS_DA_GRADE = HORARIOS.map((h) => ({
   start: h.inicio.replace(":", "h"),
   end: h.fim.replace(":", "h"),
