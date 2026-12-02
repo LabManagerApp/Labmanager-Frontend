@@ -7,7 +7,7 @@ import type { DateKey } from "@/lib/date";
 
 export type { DateKey };
 
-/** Índice do horário de aula em HORARIOS (0 = 07h30 … 5 = 20h35). */
+/** Índice do horário de aula em HORARIOS (0 = 07h40 … 5 = 20h35). */
 export type HorarioId = number;
 
 /**

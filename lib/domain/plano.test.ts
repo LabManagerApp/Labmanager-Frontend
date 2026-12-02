@@ -18,8 +18,8 @@ describe("vários horários", () => {
   });
 
   it("horários com intervalo aparecem separados", () => {
-    expect(rotuloDosHorarios([0, 2, 3])).toBe("07h30–09h10 e 13h30–17h00");
-    expect(textoDosHorarios([0, 2])).toBe("em 07h30–09h10 e 13h30–15h10");
+    expect(rotuloDosHorarios([0, 2, 3])).toBe("07h40–09h20 e 13h30–17h00");
+    expect(textoDosHorarios([0, 2])).toBe("em 07h40–09h20 e 13h30–15h10");
   });
 
   it("o prazo conta pelo primeiro horário", () => {
