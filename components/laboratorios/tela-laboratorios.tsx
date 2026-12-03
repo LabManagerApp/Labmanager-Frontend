@@ -171,7 +171,7 @@ export function TelaLaboratorios({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todos">Tanto faz</SelectItem>
+                <SelectItem value="todos">Todos</SelectItem>
                 <SelectItem value="com">Com projetor</SelectItem>
                 <SelectItem value="sem">Sem projetor</SelectItem>
               </SelectContent>
