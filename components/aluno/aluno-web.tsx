@@ -75,8 +75,7 @@ function Dica() {
   return (
     <Alert variant="info" icon={Info}>
       <AlertDescription>
-        Alunos podem usar laboratórios livres para estudar. Para reservar, fale
-        com um professor.
+        Alunos podem usar laboratórios livres para estudar.
       </AlertDescription>
     </Alert>
   );
